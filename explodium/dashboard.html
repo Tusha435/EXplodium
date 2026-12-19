@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXplodium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#E6EBE8; --paper-deep:#DDE4E1; --ink:#18222E; --graphite:#5B6672; --hair:rgba(24,34,46,.18); --hair-strong:rgba(24,34,46,.42);
+  --model:#1F6F8B; --model-soft:#9CC6D3; --tool:#A8650F; --tool-soft:#E2C08F; --net:#4B4FA6; --red:#C2352B; --ok:#2F7A4B;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif; --body:"Barlow",system-ui,sans-serif; --code:"JetBrains Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#0E3250; --paper-deep:#0B2A44; --ink:#E9F2F8; --graphite:#9DB6CA; --hair:rgba(233,242,248,.16); --hair-strong:rgba(233,242,248,.45);
+  --model:#7FD3EC; --model-soft:#2C6C86; --tool:#F2B35B; --tool-soft:#7A5A2A; --net:#B9BCFF; --red:#FF7D6E; --ok:#7FDCA0;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--body)}
+body{background-image:linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);background-size:48px 48px;background-position:-1px -1px}
+body::before{content:"";position:fixed;inset:0;background:var(--paper);opacity:.82;pointer-events:none;z-index:-1}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--model);outline-offset:2px}
+code,.code{font-family:var(--code);font-size:12.5px}
+.sheet{max-width:1680px;margin:0 auto;padding:18px 22px 40px}
+.frame{border:1.5px solid var(--ink);background:var(--paper)}
+
+/* title block */
+.title{display:grid;grid-template-columns:auto 1fr auto;border:1.5px solid var(--ink);background:var(--paper)}
+.title>div{padding:10px 16px;border-right:1px solid var(--hair-strong)}
+.title>div:last-child{border-right:0}
+.mark{display:flex;align-items:baseline;gap:12px}
+.mark h1{font:600 34px/1 var(--display);letter-spacing:.5px;margin:0}
+.mark h1 span{font-weight:400}
+.mark p{margin:0;color:var(--graphite);font-size:13.5px;max-width:28ch;line-height:1.25}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,auto));gap:2px 26px;align-content:center;font-size:13px}
+.meta dt{color:var(--graphite);font-size:12px}
+.meta dd{margin:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34ch}
+.meta select{background:transparent;border:1px solid var(--hair-strong);padding:1px 4px;max-width:30ch}
+.status{display:flex;align-items:center;gap:12px;min-width:300px}
+.lamp{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);flex:none}
+.lamp.model{background:var(--model)} .lamp.tools{background:var(--tool)} .lamp.waiting{background:repeating-linear-gradient(45deg,var(--ink) 0 2px,transparent 2px 5px)} .lamp.idle{background:transparent}
+.lamp.live{animation:blink 1.1s steps(2,end) infinite}
+@keyframes blink{50%{opacity:.35}}
+.status b{font:600 19px/1.1 var(--display);display:block}
+.status small{color:var(--graphite);font-size:12.5px;display:block;max-width:40ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* the loop */
+.loop{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:10px 0 0;font-size:13px;color:var(--graphite)}
+.loop span{padding:3px 10px;border:1px solid transparent}
+.loop i{font-style:normal;opacity:.6}
+.loop span.on{border-color:var(--ink);color:var(--ink);background:var(--paper-deep);font-weight:600}
+
+/* clocks */
+.clocks{display:grid;grid-template-columns:repeat(4,1fr) 2fr;margin-top:14px;border:1.5px solid var(--ink);background:var(--paper)}
+.clock{padding:10px 16px;border-right:1px solid var(--hair-strong)}
+.clock .n{font:500 40px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.clock .l{font-size:13px;color:var(--graphite);margin-top:4px;display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:11px;height:11px;border:1px solid var(--ink)}
+.sw.model{background:var(--model)} .sw.tools{background:var(--tool)} .sw.wait{background:repeating-linear-gradient(45deg,var(--ink) 0 1.5px,transparent 1.5px 4px)} .sw.net{background:var(--net)} .sw.ttft{background:var(--model-soft)}
+.split{padding:10px 16px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.split .bar{display:flex;height:16px;border:1px solid var(--ink)}
+.split .bar div{height:100%}
+.split .facts{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--graphite)}
+.split .facts b{color:var(--ink);font-weight:600}
+
+/* panels */
+.panel{border:1.5px solid var(--ink);background:var(--paper);margin-top:14px;min-width:0}
+.panel>header{display:flex;align-items:baseline;gap:14px;padding:8px 14px;border-bottom:1px solid var(--hair-strong)}
+.panel>header h2{font:600 20px/1.1 var(--display);margin:0;letter-spacing:.3px}
+.panel>header p{margin:0;color:var(--graphite);font-size:13px}
+.panel>header .right{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--hair-strong);background:transparent;padding:2px 9px;font-size:12.5px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.grid3{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(320px,1.15fr) minmax(360px,1.3fr);gap:14px}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.scroll{max-height:560px;overflow:auto}
+.empty{padding:16px 14px;color:var(--graphite)}
+.hint{margin:8px 14px;padding:7px 10px;border-left:3px solid var(--tool);font-size:13px;color:var(--graphite)}
+
+/* timeline */
+#timeline{display:block;width:100%}
+#timeline text{font-family:var(--body);fill:var(--ink)}
+#timeline .lane-label{font:600 14px var(--display);fill:var(--ink)}
+#timeline .lane-sub{font-size:11px;fill:var(--graphite)}
+#timeline .tick{font-size:11px;fill:var(--graphite);font-variant-numeric:tabular-nums}
+#timeline .hit{cursor:pointer}
+#timeline .hit:hover .balloon circle{stroke-width:2.4}
+#timeline .sel .balloon circle{fill:var(--ink)} #timeline .sel .balloon text{fill:var(--paper)}
+
+/* parts list */
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{font:600 13px var(--display);text-align:left;color:var(--graphite);padding:6px 8px;border-bottom:1px solid var(--hair-strong);letter-spacing:.3px;font-weight:600}
+td{padding:6px 8px;border-bottom:1px solid var(--hair);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qty{display:flex;align-items:center;gap:8px}
+.qty i{display:block;height:7px;background:var(--ink);opacity:.75}
+.red{color:var(--red)} .muted{color:var(--graphite)}
+.subhead{font:600 15px var(--display);padding:12px 14px 2px;margin:0}
+
+/* steps */
+.steps{list-style:none;margin:0;padding:0}
+.steps li{border-bottom:1px solid var(--hair)}
+.steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:34px 1fr auto;gap:10px;width:100%;padding:9px 14px;cursor:pointer}
+.steps button:hover{background:var(--paper-deep)}
+.steps button:focus-visible{outline:2px solid var(--model);outline-offset:-2px}
+.steps li.sel button{background:var(--paper-deep);box-shadow:inset 3px 0 0 var(--ink)}
+.ball{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 13px var(--display);font-variant-numeric:tabular-nums}
+.ball.failed{border-color:var(--red);color:var(--red)} .ball.running,.ball.waiting{border-style:dashed}
+.steps .what{font-size:14px}
+.steps .why{font-size:12.5px;color:var(--graphite);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.steps .dur{font-size:12.5px;color:var(--graphite);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.answer{padding:10px 14px;border-top:1px solid var(--hair-strong);font-size:13.5px}
+.answer b{font:600 14px var(--display)}
+
+/* anatomy */
+#anatomy{padding:4px 14px 14px}
+.anatomy h3{font:600 22px/1.15 var(--display);margin:10px 0 2px}
+.anatomy .sub{color:var(--graphite);font-size:13px;margin:0 0 6px}
+.stage{display:grid;grid-template-columns:30px 1fr;gap:10px;position:relative;padding:10px 0 4px}
+.stage::before{content:"";position:absolute;left:14px;top:38px;bottom:-10px;border-left:1px dashed var(--hair-strong)}
+.stage:last-child::before{display:none}
+.stage .k{width:28px;height:28px;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 14px var(--display);background:var(--paper)}
+.stage h4{margin:2px 0 3px;font:600 16px var(--display)}
+.stage p{margin:0 0 4px;font-size:13.5px;max-width:68ch}
+.quote{border-left:2px solid var(--model);padding:4px 10px;margin:6px 0;font-size:13.5px;white-space:pre-wrap;max-height:220px;overflow:auto}
+.quote.text{border-left-color:var(--ink)}
+.facts-row{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--graphite);margin:4px 0}
+.facts-row b{color:var(--ink);font-weight:600}
+pre{margin:6px 0;padding:8px 10px;background:var(--paper-deep);border:1px solid var(--hair);font:12px/1.5 var(--code);white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
+pre.err{border-left:3px solid var(--red)}
+details summary{cursor:pointer;font-size:13px;color:var(--graphite);margin-top:6px}
+.tag{display:inline-block;border:1px solid var(--hair-strong);padding:0 6px;font-size:12px;margin:2px 4px 0 0}
+
+/* network + context */
+.lat{position:relative;height:10px;min-width:120px;border-left:1px solid var(--hair-strong)}
+.lat i{position:absolute;top:0;height:100%}
+.problems{list-style:none;margin:0;padding:0}
+.problems li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 14px;border-bottom:1px solid var(--hair);font-size:13.5px}
+.problems .lvl{font:600 13px var(--display)}
+.problems .error .lvl{color:var(--red)}
+#ctxchart{display:block;width:100%}
+#ctxchart text{font-family:var(--body);font-size:11px;fill:var(--graphite)}
+/* prompt doctor */
+.doctor{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0}
+.doctor>div{padding:4px 0 12px;min-width:0}
+.doctor>div+div{border-left:1px solid var(--hair-strong)}
+.doc-sum{display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 14px;font-size:13px;color:var(--graphite)}
+.doc-sum b{color:var(--ink)}
+.redline{list-style:none;margin:0;padding:0}
+.redline li{display:grid;grid-template-columns:112px 1fr;gap:12px;padding:6px 14px;border-bottom:1px solid var(--hair);font-size:14px}
+.redline .cost{font-size:12px;color:var(--graphite);font-variant-numeric:tabular-nums;text-align:right}
+.redline .cost b{display:block;font:600 15px var(--display);color:var(--ink)}
+.redline .cost.hot b{color:var(--red)}
+.redline .dup{text-decoration:line-through;text-decoration-color:var(--red);color:var(--graphite)}
+.redline .hedge{text-decoration:underline wavy var(--red);text-underline-offset:3px}
+.redline .tagline{font-size:12px;color:var(--red);margin-top:2px}
+.stalls{list-style:none;margin:0;padding:0}
+.stalls li{padding:9px 14px;border-bottom:1px solid var(--hair)}
+.stalls .head{display:flex;gap:10px;align-items:baseline}
+.stalls .head b{font:600 16px var(--display)}
+.stalls .head span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--graphite);font-size:13px;white-space:nowrap}
+.stalls .meter{height:4px;background:var(--red);opacity:.7;margin:4px 0}
+.stalls p{margin:2px 0;font-size:13.5px}
+.stalls .fix{border-left:2px solid var(--ok);padding-left:8px}
+.lean pre{font:13px/1.55 var(--code);max-height:none;background:var(--paper)}
+.lean .bar{display:flex;gap:8px;align-items:center;padding:6px 14px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--ink);background:var(--paper);padding:4px 12px;cursor:pointer;font-weight:600}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.5;cursor:progress}
+@media (max-width:1100px){.doctor{grid-template-columns:1fr}.doctor>div+div{border-left:0;border-top:1px solid var(--hair-strong)}}
+footer{margin-top:18px;color:var(--graphite);font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap}
+footer a{color:inherit}
+
+@media (max-width:1200px){.grid3{grid-template-columns:1fr 1fr}.grid3>.anatomy-panel{grid-column:1/-1}.grid2{grid-template-columns:1fr}.clocks{grid-template-columns:repeat(2,1fr)}.split{grid-column:1/-1;border-top:1px solid var(--hair-strong)}.title{grid-template-columns:1fr}.title>div{border-right:0;border-bottom:1px solid var(--hair-strong)}}
+@media (max-width:720px){.grid3{grid-template-columns:1fr}.meta{grid-template-columns:1fr 1fr}.sheet{padding:10px}}
+@media (prefers-reduced-motion:reduce){.lamp.live{animation:none}#timeline animate{display:none}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <section class="title" aria-label="Session">
+    <div class="mark"><h1>EX<span>plodium</span></h1><p>An exploded view of what Claude Code is doing, and why.</p></div>
+    <dl class="meta" id="meta"></dl>
+    <div class="status" id="status" aria-live="polite"></div>
+  </section>
+  <div class="loop" id="loop" aria-label="Where Claude Code is in its loop"></div>
+
+  <section class="clocks" id="clocks" aria-label="Where the time went"></section>
+
+  <section class="panel">
+    <header><h2>Exploded timeline</h2><p>Every request, tool call and wait, on one clock. Click a numbered callout to take that step apart.</p>
+      <div class="right" id="promptChips"></div></header>
+    <div id="hints"></div>
+    <svg id="timeline" role="img" aria-label="Timeline of model requests, tool calls, network activity and problems"></svg>
+  </section>
+
+  <div class="grid3">
+    <section class="panel">
+      <header><h2>Parts list</h2><p>Tools used so far</p></header>
+      <div id="parts" style="overflow-x:auto"></div>
+      <h3 class="subhead">Files on your disk</h3><div id="files"></div>
+      <h3 class="subhead">Machines it talked to</h3><div id="hosts"></div>
+    </section>
+    <section class="panel">
+      <header><h2>Steps</h2><p id="stepsSub"></p></header>
+      <div class="scroll" id="stepsWrap"><ol class="steps" id="steps"></ol></div>
+      <div id="answer"></div>
+    </section>
+    <section class="panel anatomy-panel">
+      <header><h2>Step anatomy</h2><p>One step, taken apart</p>
+        <div class="right"><button class="chip" id="tabAnatomy" aria-pressed="true">Anatomy</button><button class="chip" id="tabRaw" aria-pressed="false">Raw events</button></div></header>
+      <div class="scroll" id="anatomy"></div>
+    </section>
+  </div>
+
+  <section class="panel" id="doctorPanel">
+    <header><h2>Prompt doctor</h2><p>Where this prompt stalled, which lines caused it, and a leaner version built from what the session learned</p></header>
+    <div class="doctor" id="doctor"><p class="empty">The diagnosis appears once Claude has worked on a prompt.</p></div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <header><h2>Network</h2><p>Each loop turn is one request to Anthropic's API</p></header>
+      <div class="scroll" id="network" style="max-height:420px"></div>
+      <p class="hint" style="border-left-color:var(--model)">Every turn re-sends the whole conversation. Prompt caching means most of it is read from Anthropic's cache instead of being processed again, which keeps later turns fast and cheap.</p>
+    </section>
+    <section class="panel">
+      <header><h2>Context window</h2><p>What Claude re-reads on every turn</p></header>
+      <div id="context"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <header><h2>Problems and pauses</h2><p>Failures, retries, permission prompts and compactions, in order</p></header>
+    <ul class="problems" id="problems"></ul>
+  </section>
+
+  <footer><span id="foot"></span><a href="#" id="exportLink">Export this session as JSON</a></footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const st = {data:null, session:null, prompt:"latest", selected:null, follow:true, tab:"anatomy", skew:0, lastJson:""};
+
+function fmtMs(ms){ if(ms==null||isNaN(ms)) return "–"; if(ms<1000) return Math.round(ms)+" ms"; const s=ms/1000; if(s<60) return (s<10?s.toFixed(1):Math.round(s))+" s"; const m=Math.floor(s/60); return m+"m "+String(Math.round(s%60)).padStart(2,"0")+"s"; }
+function fmtClock(ms){ if(!ms||ms<0) ms=0; const s=Math.floor(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+function fmtTok(n){ if(n==null) return "–"; return n>=1000? (n/1000).toFixed(n>=100000?0:1)+"k" : String(n); }
+function clock(t){ return new Date(t*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}); }
+function now(){ return Date.now()/1000 + st.skew; }
+
+const KIND_COLOR = k => ({change:css("--tool"), run:css("--tool"), look:css("--tool"), web:css("--net"), mcp:css("--net"), delegate:css("--model")}[k] || css("--tool"));
+const LOOP = [["prompt","Your prompt"],["model","Model reads the context and thinks"],["decide","Writes tool calls"],["waiting","Asks your permission"],["tools","Tool runs on your machine"],["result","Result joins the context"],["done","Answers you"]];
+
+async function tick(){
+  try{
+    const q = st.session ? "?session="+encodeURIComponent(st.session) : "";
+    const r = await fetch("/api/snapshot"+q, {cache:"no-store"});
+    const txt = await r.text();
+    const d = JSON.parse(txt);
+    st.skew = d.now - Date.now()/1000;
+    if(txt !== st.lastJson){ st.lastJson = txt; st.data = d; render(); }
+    st.online = true;
+  }catch(e){ st.online = false; renderStatus(); }
+}
+setInterval(tick, 1000); tick();
+setInterval(()=>{ if(st.data && !st.data.empty){ renderClocks(); renderStatus(); } }, 250);
+
+function scope(){
+  const d = st.data;
+  const n = d.prompts.length;
+  const idx = st.prompt==="all" ? null : st.prompt==="latest" ? n-1 : Number(st.prompt);
+  const inScope = x => idx==null || x.prompt===idx;
+  const p = idx==null ? null : d.prompts[idx];
+  const t0 = idx==null ? (d.prompts[0]?.t_start ?? d.session.started) : p.t_start;
+  const t1 = idx==null ? Math.max(...d.prompts.map(p=>p.t_end ?? now())) : (p.t_end ?? now());
+  return {idx, inScope, p, t0, t1, tools:d.tools.filter(inScope), api:d.api.filter(inScope), notes:d.notes.filter(n => n.t>=t0-0.5 && n.t<=t1+0.5), reasoning:d.reasoning.filter(inScope)};
+}
+
+function render(){
+  const d = st.data;
+  if(d.empty){ $("#meta").innerHTML=""; $("#status").innerHTML = `<span class="lamp idle"></span><div><b>Nothing recorded yet</b><small>Run claude in this project and give it a task.</small></div>`;
+    $("#timeline").innerHTML=""; $("#steps").innerHTML=`<li class="empty">Steps appear here the moment Claude Code starts working.</li>`; return; }
+  if(!st.session) st.session = d.session.id;
+  renderMeta(); renderStatus(); renderClocks(); renderChips(); renderHints(); renderTimeline(); renderParts(); renderSteps(); renderAnatomy(); renderNetwork(); renderContext(); renderProblems(); loadDoctor();
+  $("#foot").textContent = `Recorded in .explodium/explodium.db · session ${d.session.id} · ${d.totals.tool_calls} tool calls, ${d.totals.api_calls} API requests`;
+  $("#exportLink").href = "/api/export?session="+encodeURIComponent(d.session.id);
+}
+
+function renderMeta(){
+  const d = st.data, s = d.session;
+  const opts = d.sessions.map(x => `<option value="${esc(x.id)}" ${x.id===s.id?"selected":""}>${esc(new Date((x.last_prompt||x.started)*1000).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}))} · ${x.prompt_count} prompt${x.prompt_count===1?"":"s"}</option>`).join("");
+  $("#meta").innerHTML = `
+    <div><dt>Session</dt><dd><select id="sessSel" aria-label="Session">${opts}</select></dd></div>
+    <div><dt>Project</dt><dd title="${esc(s.cwd)}">${esc((s.cwd||"").split("/").slice(-2).join("/"))}</dd></div>
+    <div><dt>Model</dt><dd>${esc(s.model||"–")}</dd></div>
+    <div><dt>Branch</dt><dd>${esc(s.git_branch||"–")}</dd></div>`;
+  $("#sessSel").onchange = e => { st.session = e.target.value; st.prompt="latest"; st.selected=null; st.follow=true; st.lastJson=""; tick(); };
+}
+
+function renderStatus(){
+  const d = st.data; if(!d||d.empty) return;
+  const L = d.live; const since = L.since ? fmtClock((now()-L.since)*1000) : "";
+  const map = {
+    model:["model","Claude is thinking", `Waiting on the model for ${since}. It's reading the context and deciding the next step.`],
+    tools:["tools",`Running ${L.tool||"a tool"}`, `${L.explain||""} · ${since}`],
+    waiting:["waiting","Waiting for you", `Claude Code paused ${since} ago to ask your permission.`],
+    idle:["idle","Idle", d.prompts.length? "Finished. Waiting for your next prompt." : "Waiting for your first prompt."],
+  }[L.state];
+  const off = st.online===false ? `<small class="red">Dashboard lost contact with the EXplodium server.</small>` : "";
+  $("#status").innerHTML = `<span class="lamp ${map[0]} ${L.state!=="idle"?"live":""}" aria-hidden="true"></span><div><b>${map[1]}</b><small>${esc(map[2])}</small>${off}</div>`;
+  const stage = {model:"model",tools:"tools",waiting:"waiting",idle: d.prompts.length?"done":"prompt"}[L.state];
+  $("#loop").innerHTML = LOOP.map(([k,l],i)=>`<span class="${k===stage?"on":""}">${esc(l)}</span>${i<LOOP.length-1?'<i aria-hidden="true">›</i>':''}`).join("") + `<i aria-hidden="true">&nbsp;↺ repeats until no more tool calls</i>`;
+}
+
+function renderClocks(){
+  const d = st.data, S = scope();
+  const T = st.prompt==="all"
+    ? d.timing.reduce((a,t)=>({model_ms:a.model_ms+t.model_ms, tools_ms:a.tools_ms+t.tools_ms, wait_ms:a.wait_ms+t.wait_ms, total_ms:a.total_ms+t.total_ms, api_ms:a.api_ms+t.api_ms, ttft_ms:a.ttft_ms.concat(t.ttft_ms), api_calls:a.api_calls+t.api_calls}), {model_ms:0,tools_ms:0,wait_ms:0,total_ms:0,api_ms:0,ttft_ms:[],api_calls:0})
+    : {...d.timing[S.idx]};
+  if(!T) return;
+  // advance the live clock between server updates
+  const L = d.live, live = d.prompts.length && d.prompts[d.prompts.length-1].t_end==null && (st.prompt==="latest"||st.prompt==="all"||Number(st.prompt)===d.prompts.length-1);
+  if(live){ const extra = (now()-d.now)*1000; T.total_ms += extra; if(L.state==="model") T.model_ms += extra; else if(L.state==="tools") T.tools_ms += extra; else if(L.state==="waiting") T.wait_ms += extra; }
+  const tot = Math.max(1, T.model_ms+T.tools_ms+T.wait_ms);
+  const ttft = T.ttft_ms.length ? T.ttft_ms.slice().sort((a,b)=>a-b)[Math.floor(T.ttft_ms.length/2)] : null;
+  const toks = S.api.reduce((a,x)=>a+(x.output_tokens||0),0), ctx = S.api.filter(a=>!a.failed).reduce((a,x)=>Math.max(a,x.context||0),0);
+  const cost = S.api.some(a=>a.cost_usd) ? S.api.reduce((a,x)=>a+(x.cost_usd||0),0) : null;
+  const overhead = T.api_ms && !live ? Math.max(0, T.model_ms - T.api_ms) : null;
+  $("#clocks").innerHTML = `
+    <div class="clock"><div class="n">${fmtClock(T.model_ms)}</div><div class="l"><i class="sw model"></i>Thinking (model)</div></div>
+    <div class="clock"><div class="n">${fmtClock(T.tools_ms)}</div><div class="l"><i class="sw tools"></i>Running tools</div></div>
+    <div class="clock"><div class="n">${fmtClock(T.wait_ms)}</div><div class="l"><i class="sw wait"></i>Waiting on you</div></div>
+    <div class="clock"><div class="n">${fmtClock(T.total_ms)}</div><div class="l">Wall clock${st.prompt==="all"?", all prompts":""}</div></div>
+    <div class="split">
+      <div class="bar" role="img" aria-label="Share of time: model ${Math.round(T.model_ms/tot*100)}%, tools ${Math.round(T.tools_ms/tot*100)}%, waiting ${Math.round(T.wait_ms/tot*100)}%">
+        <div style="width:${T.model_ms/tot*100}%;background:var(--model)"></div><div style="width:${T.tools_ms/tot*100}%;background:var(--tool)"></div><div style="width:${T.wait_ms/tot*100}%" class="sw wait"></div></div>
+      <div class="facts"><span><b>${T.api_calls}</b> loop turns</span><span><b>${S.tools.length}</b> tool calls</span>
+        <span>first token in <b>${ttft?fmtMs(ttft):"–"}</b> (median)</span><span><b>${fmtTok(toks)}</b> tokens written</span>
+        <span>context peak <b>${fmtTok(ctx)}</b></span>${cost!=null?`<span><b>$${cost.toFixed(3)}</b> spent</span>`:""}
+        ${overhead!=null?`<span title="Model time the API calls don't account for: hooks, Claude Code's own processing, the terminal.">local overhead <b>${fmtMs(overhead)}</b></span>`:""}</div>
+    </div>`;
+}
+
+function renderChips(){
+  const d = st.data;
+  const chips = [["latest","Latest prompt"], ...d.prompts.map((p,i)=>[String(i), "Prompt "+(i+1)]), ["all","Whole session"]];
+  if(d.prompts.length<=1) chips.splice(1, d.prompts.length);
+  $("#promptChips").innerHTML = chips.map(([v,l])=>`<button class="chip" data-p="${v}" aria-pressed="${st.prompt===v}">${l}</button>`).join("");
+  document.querySelectorAll("#promptChips .chip").forEach(b=>b.onclick=()=>{ st.prompt=b.dataset.p; st.selected=null; st.follow=true; render(); });
+}
+
+function renderHints(){
+  const t = st.data.totals, h = [];
+  if(!t.has_telemetry) h.push("Network timings (latency, time to first token, retries, cost) arrive through Claude Code telemetry. Run install.py on this project and restart claude to turn them on.");
+  if(!t.has_transcript) h.push("Claude's reasoning comes from the session transcript. It shows up once this server can read the transcript file.");
+  $("#hints").innerHTML = h.map(x=>`<p class="hint">${esc(x)}</p>`).join("");
+}
+
+/* ---------- the hero: exploded timeline ---------- */
+function renderTimeline(){
+  const S = scope(), svg = $("#timeline");
+  const W = svg.clientWidth || 1200, LX = 112, RX = W - 16;
+  const span = Math.max(1, S.t1 - S.t0);
+  const x = t => LX + (t - S.t0) / span * (RX - LX);
+  const ink = css("--ink"), gr = css("--graphite"), hair = css("--hair"), red = css("--red"), mc = css("--model"), ms = css("--model-soft"), net = css("--net");
+
+  // pack overlapping tools into rows
+  const rows = [];
+  const tools = S.tools.slice().sort((a,b)=>a.t_start-b.t_start);
+  tools.forEach(t => { const e = t.t_end ?? now(); let r = rows.findIndex(end => end <= t.t_start); if(r<0){ rows.push(0); r = rows.length-1; } rows[r] = e; t._row = r; });
+  const lanes = [
+    {key:"you", label:"You", sub:"prompts, permission", h:40},
+    {key:"model", label:"Model", sub:"API requests", h:46},
+    {key:"tools", label:"Tools", sub:"on your machine", h:Math.max(1,rows.length)*30 + 46},
+    {key:"net", label:"Network", sub:"outside your machine", h:38},
+    {key:"prob", label:"Problems", sub:"failures, retries", h:30},
+  ];
+  let y = 26; lanes.forEach(l => { l.y = y; y += l.h; });
+  const H = y + 8;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const o = [];
+  o.push(`<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="${ink}" stroke-width="1.4"/></pattern>
+    <pattern id="hatchR" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="5" stroke="${red}" stroke-width="1.2"/></pattern></defs>`);
+  // axis
+  const step = [1,2,5,10,15,30,60,120,300,600,1800,3600].find(s => span/s <= 12) || 3600;
+  for(let s=0; s<=span; s+=step){ const xx = x(S.t0+s); o.push(`<line x1="${xx}" y1="18" x2="${xx}" y2="${H-8}" stroke="${hair}"/><text class="tick" x="${xx+3}" y="14">${s>=60? Math.floor(s/60)+"m"+(s%60?String(s%60).padStart(2,"0"):"") : s+"s"}</text>`); }
+  lanes.forEach(l => { o.push(`<line x1="0" y1="${l.y}" x2="${W}" y2="${l.y}" stroke="${css("--hair-strong")}"/><text class="lane-label" x="8" y="${l.y+18}">${l.label}</text><text class="lane-sub" x="8" y="${l.y+32}">${l.sub}</text>`); });
+  // prompt cut lines
+  st.data.prompts.forEach((p,i) => { if(p.t_start < S.t0-0.5 || p.t_start > S.t1) return; const xx = x(p.t_start);
+    o.push(`<line x1="${xx}" y1="20" x2="${xx}" y2="${H-8}" stroke="${ink}" stroke-dasharray="7 3 2 3"/><path d="M${xx},${lanes[0].y+8} l7,6 l-7,6z" fill="${ink}"/><text x="${xx+10}" y="${lanes[0].y+19}" font-size="12" font-weight="600">Prompt ${i+1}</text>`);
+    if(p.t_end){ const xe = x(p.t_end); o.push(`<circle cx="${xe}" cy="${lanes[0].y+14}" r="5" fill="none" stroke="${ink}" stroke-width="1.5"/><text x="${xe-8}" y="${lanes[0].y+33}" font-size="11" text-anchor="end" fill="${gr}">answered</text>`); }});
+  // permission waits on the You lane
+  tools.filter(t=>t.wait_ms>0 || t.status==="waiting").forEach(t => { const s = x(t.t_start), e = t.status==="waiting" ? x(now()) : x(t.t_start + t.wait_ms/1000);
+    o.push(`<rect x="${s}" y="${lanes[0].y+24}" width="${Math.max(2,e-s)}" height="11" fill="url(#hatch)" stroke="${ink}"/>`); });
+  // model requests
+  const ml = lanes[1];
+  S.api.filter(a=>!a.sidechain).forEach(a => {
+    let s, e, known = a.duration_ms!=null;
+    if(known){ s = a.t; e = a.t + a.duration_ms/1000; } else { e = a.t; s = a.t - 1.5; }
+    const xs = x(s), xe = Math.max(xs+2, x(e)), yy = ml.y+10, hh = 24;
+    if(a.failed){ o.push(`<rect x="${xs}" y="${yy}" width="${xe-xs}" height="${hh}" fill="url(#hatchR)" stroke="${red}"><title>Request failed (${esc(a.status_code||"error")}: ${esc(a.error||"")}). Claude Code retried it.</title>`); return; }
+    if(!known){ o.push(`<rect x="${xs}" y="${yy}" width="${xe-xs}" height="${hh}" fill="none" stroke="${mc}" stroke-dasharray="3 2"><title>Timing unknown without telemetry</title></rect>`); }
+    else { const xt = a.ttft_ms!=null ? Math.min(xe, x(s + a.ttft_ms/1000)) : xs;
+      o.push(`<g><title>Turn ${a.turn}: ${fmtMs(a.duration_ms)} total, first token after ${fmtMs(a.ttft_ms)}. ${fmtTok(a.context)} tokens in, ${fmtTok(a.output_tokens)} out.</title><rect x="${xs}" y="${yy}" width="${xt-xs}" height="${hh}" fill="${ms}" stroke="${mc}"/><rect x="${xt}" y="${yy}" width="${xe-xt}" height="${hh}" fill="${mc}" stroke="${mc}"/></g>`); }
+    if(xe-xs > 22) o.push(`<text x="${xs+4}" y="${yy+16}" font-size="11" font-weight="600" fill="${known?css("--paper"):mc}" style="pointer-events:none">${a.turn??""}</text>`);
+  });
+  // the request in flight right now
+  if(st.data.live.state==="model" && S.p && S.p.t_end==null){
+    const xs = x(st.data.live.since), xe = Math.max(xs+4, x(now()));
+    o.push(`<g><title>Waiting on the model right now</title><rect x="${xs}" y="${ml.y+10}" width="${xe-xs}" height="24" fill="none" stroke="${mc}" stroke-width="1.5" stroke-dasharray="5 3">
+      <animate attributeName="stroke-dashoffset" from="0" to="-16" dur="1s" repeatCount="indefinite"/></rect>
+      <text x="${xe > RX-70 ? xe-8 : xe+5}" y="${ml.y+26}" font-size="11" fill="${mc}" text-anchor="${xe > RX-70 ? "end" : "start"}">thinking…</text></g>`);
+  }
+  // tools with callouts
+  const tl = lanes[2];
+  tools.forEach(t => {
+    const s = x(t.t_start), wEnd = x(t.t_start + (t.wait_ms||0)/1000), e = Math.max(s+3, x(t.t_end ?? now()));
+    const yy = tl.y + 38 + t._row*30, col = KIND_COLOR(t.kind), sel = st.selected===t.id;
+    const bx = Math.max(LX+12, Math.min(RX-12, (s+e)/2)), by = tl.y + 16;
+    const fail = t.status==="failed";
+    o.push(`<g class="hit ${sel?"sel":""}" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="Step ${t.seq}: ${esc(t.explain)}">
+      <title>${esc(t.seq+". "+t.explain)} (${fmtMs(t.exec_ms ?? t.span_ms)})</title>
+      <rect x="${s-2}" y="${by-12}" width="${Math.max(24,e-s+4)}" height="${yy-by+24}" fill="transparent"/>
+      <line x1="${bx}" y1="${by+11}" x2="${(s+e)/2}" y2="${yy}" stroke="${ink}" stroke-width=".9"/>
+      ${t.wait_ms>0 ? `<rect x="${s}" y="${yy}" width="${Math.max(1,wEnd-s)}" height="14" fill="url(#hatch)" stroke="${ink}" stroke-width=".8"/>`:""}
+      <rect x="${t.wait_ms>0?wEnd:s}" y="${yy}" width="${Math.max(3, e-(t.wait_ms>0?wEnd:s))}" height="14" fill="${fail?red:col}" stroke="${fail?red:ink}" stroke-width=".8" ${t.status==="running"?'opacity=".55"':""}/>
+      ${e-s>60?`<text x="${e+5}" y="${yy+11}" font-size="11" fill="${gr}">${esc(t.name)}</text>`:""}
+      <g class="balloon"><circle cx="${bx}" cy="${by}" r="11" fill="${css("--paper")}" stroke="${fail?red:ink}" stroke-width="1.5" ${t.status==="running"||t.status==="waiting"?'stroke-dasharray="3 2"':""}/>
+      <text x="${bx}" y="${by+4}" text-anchor="middle" font-size="12" font-weight="600" fill="${fail?red:ink}">${t.seq}</text></g></g>`);
+  });
+  // network
+  const nl = lanes[3];
+  tools.forEach(t => (t.hosts||[]).forEach((h,i) => { const s = x(t.t_start), e = Math.max(s+3, x(t.t_end ?? now()));
+    o.push(`<g><title>${esc(h.host)}: ${esc(h.why)}</title><line x1="${s}" y1="${nl.y+14+i*8}" x2="${e}" y2="${nl.y+14+i*8}" stroke="${net}" stroke-width="5"/>
+    <text x="${e+5}" y="${nl.y+18+i*8}" font-size="11" fill="${net}">${esc(h.host)}</text></g>`); }));
+  // problems
+  const pl = lanes[4];
+  S.notes.filter(n => n.level==="error"||n.level==="warn").forEach(n => { const xx = x(n.t);
+    o.push(`<g><title>${esc(n.text)}</title><path d="M${xx-5},${pl.y+9} l10,10 M${xx+5},${pl.y+9} l-10,10" stroke="${red}" stroke-width="2.2"/></g>`); });
+  svg.innerHTML = o.join("");
+  svg.querySelectorAll(".hit").forEach(g => { g.onclick = () => select(g.dataset.id); g.onkeydown = e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); select(g.dataset.id); } }; });
+}
+window.addEventListener("resize", () => st.data && !st.data.empty && renderTimeline());
+
+function select(id){ st.selected = id; st.follow = false; renderTimeline(); renderSteps(); renderAnatomy(); }
+
+/* ---------- parts list ---------- */
+function renderParts(){
+  const S = scope(), parts = {};
+  S.tools.forEach(t => { const p = parts[t.name] ||= {name:t.name, count:0, failed:0, ms:0}; p.count++; if(t.status==="failed") p.failed++; p.ms += t.exec_ms ?? t.span_ms; });
+  const list = Object.values(parts).sort((a,b)=>b.count-a.count), max = Math.max(1, ...list.map(p=>p.count));
+  $("#parts").innerHTML = list.length ? `<table><thead><tr><th>Item</th><th>Tool</th><th>Qty</th><th class="num">Time</th><th class="num">Failed</th></tr></thead><tbody>
+    ${list.map((p,i)=>`<tr><td class="muted">${i+1}</td><td>${esc(p.name.startsWith("mcp__")?p.name.split("__").slice(1).join(" › "):p.name)}</td><td><div class="qty"><i style="width:${p.count/max*48}px"></i>${p.count}</div></td><td class="num">${fmtMs(p.ms)}</td><td class="num ${p.failed?"red":"muted"}">${p.failed||"–"}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="empty">No tools used yet.</p>`;
+  const files = {};
+  S.tools.forEach(t => (t.files||[]).forEach(f => { const x = files[f.path] ||= {path:f.path, acts:new Set(), steps:[]}; x.acts.add(f.action); x.steps.push(t.seq); }));
+  const fl = Object.values(files);
+  $("#files").innerHTML = fl.length ? `<table><tbody>${fl.map(f=>`<tr><td><code>${esc(f.path)}</code></td><td class="muted">${[...f.acts].join(", ")}</td><td class="num muted">step ${f.steps.join(", ")}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">No files read or changed yet.</p>`;
+  const hosts = {};
+  S.api.forEach(a => { const h = hosts["api.anthropic.com"] ||= {host:"api.anthropic.com", why:"the model itself: one request per loop turn", n:0, err:0}; h.n++; if(a.failed) h.err++; });
+  S.tools.forEach(t => (t.hosts||[]).forEach(x => { const h = hosts[x.host] ||= {host:x.host, why:x.why, n:0, err:0}; h.n++; if(t.status==="failed") h.err++; }));
+  const hl = Object.values(hosts);
+  $("#hosts").innerHTML = hl.length ? `<table><tbody>${hl.map(h=>`<tr><td><code>${esc(h.host)}</code><div class="muted" style="font-size:12.5px">${esc(h.why)}</div></td><td class="num">${h.n}×${h.err?` <span class="red">${h.err} failed</span>`:""}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">No network activity yet.</p>`;
+}
+
+/* ---------- steps ---------- */
+function renderSteps(){
+  const S = scope(), d = st.data;
+  if(st.follow && S.tools.length) st.selected = S.tools[S.tools.length-1].id;
+  $("#stepsSub").textContent = S.tools.length ? `${S.tools.length} steps${S.p ? " for “"+S.p.text.slice(0,60)+(S.p.text.length>60?"…":"")+"”" : ""}` : "";
+  $("#steps").innerHTML = S.tools.length ? S.tools.map(t => {
+    const why = (t.why||[]).map(w=>w.text).filter(Boolean).join(" ");
+    return `<li class="${st.selected===t.id?"sel":""}"><button data-id="${esc(t.id)}"><span class="ball ${t.status}">${t.seq}</span>
+      <span><div class="what">${esc(t.explain)}${t.agent_id?' <span class="tag">helper agent</span>':""}</div>${why?`<div class="why">Why: ${esc(why)}</div>`:""}</span>
+      <span class="dur">${t.status==="running"?"running…":t.status==="waiting"?"needs you":fmtMs(t.exec_ms ?? t.span_ms)}${t.status==="failed"?'<div class="red">failed</div>':""}${t.wait_ms>0?`<div>+${fmtMs(t.wait_ms)} waiting</div>`:""}</span></button></li>`;
+  }).join("") : `<li class="empty">${d.prompts.length?"No tool calls in this prompt. Claude answered from what it already knew.":"Steps appear here the moment Claude Code starts working."}</li>`;
+  document.querySelectorAll("#steps button").forEach(b => b.onclick = () => select(b.dataset.id));
+  // final answer: last text after the last tool
+  const lastTool = S.tools[S.tools.length-1];
+  const final = S.reasoning.filter(m => m.kind==="text" && (!lastTool || m.t >= (lastTool.t_end||0))).pop();
+  $("#answer").innerHTML = final && S.p && S.p.t_end ? `<div class="answer"><b>Final answer</b><div>${esc(final.text)}</div></div>` : "";
+  const sel = document.querySelector("#steps li.sel"); if(sel && st.follow) sel.scrollIntoView({block:"nearest"});
+}
+document.addEventListener("keydown", e => {
+  if(!st.data || st.data.empty || ["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)) return;
+  const T = scope().tools; const i = T.findIndex(t=>t.id===st.selected);
+  if(e.key==="j"||e.key==="ArrowDown" && document.activeElement.closest("#steps")){ if(T[i+1]){ e.preventDefault(); select(T[i+1].id); } }
+  if(e.key==="k"||e.key==="ArrowUp" && document.activeElement.closest("#steps")){ if(T[i-1]){ e.preventDefault(); select(T[i-1].id); } }
+});
+
+/* ---------- anatomy of one step ---------- */
+$("#tabAnatomy").onclick = () => { st.tab="anatomy"; $("#tabAnatomy").setAttribute("aria-pressed","true"); $("#tabRaw").setAttribute("aria-pressed","false"); renderAnatomy(); };
+$("#tabRaw").onclick = () => { st.tab="raw"; $("#tabRaw").setAttribute("aria-pressed","true"); $("#tabAnatomy").setAttribute("aria-pressed","false"); renderAnatomy(); };
+
+function cmdOf(t){ const i = t.input || {}; return i.command || i.file_path || i.pattern || i.url || i.query || i.description || ""; }
+
+async function renderAnatomy(){
+  const el = $("#anatomy");
+  if(st.tab==="raw"){
+    const r = await fetch("/api/raw?session="+encodeURIComponent(st.data.session.id)); const rows = await r.json();
+    el.innerHTML = `<p class="sub" style="padding:10px 14px 0">Every event Claude Code sent to EXplodium, newest first: hooks and telemetry, exactly as received.</p>` +
+      rows.slice(0,150).map(x=>`<details style="padding:0 14px"><summary>${clock(x.t)} · ${esc(x.source)} · <b>${esc(x.name)}</b></summary><pre>${esc(JSON.stringify(JSON.parse(x.payload||"{}"),null,2))}</pre></details>`).join("");
+    return;
+  }
+  const t = st.data.tools.find(x=>x.id===st.selected);
+  if(!t){ el.innerHTML = `<p class="empty">Pick a step to see why Claude took it, which request produced it, whether it needed you, what it touched, and what it cost the context.</p>`; return; }
+  const why = t.why || [];
+  const R = t.request;
+  const inp = t.input || {};
+  const permission = t.status==="denied" ? `<p class="red">You (or a rule) denied it. Claude gets told it was denied and has to choose another way.</p>`
+    : t.asked_permission ? `<p>Claude Code stopped and asked you before running this. ${t.wait_ms?`You answered after <b>${fmtMs(t.wait_ms)}</b>.`:"The loop was frozen until you answered."}${t.decision_source?` Decision: <span class="tag">${esc(t.decision_source)}</span>`:""}</p>`
+    : `<p>No prompt. Your permission settings already allow ${esc(t.name)}${t.kind==="look"?", and read-only tools are allowed by default":""}, so it ran straight away.${t.decision_source?` Source: <span class="tag">${esc(t.decision_source)}</span>`:""}</p>`;
+  const growth = t.context_growth;
+  el.innerHTML = `
+    <h3><span class="ball ${t.status}" style="display:inline-grid;margin-right:8px;vertical-align:-3px">${t.seq}</span>${esc(t.explain)}</h3>
+    <p class="sub">${esc(t.name)} · started ${clock(t.t_start)}${t.agent_id?" · run by a helper agent with its own context":""}</p>
+
+    <div class="stage"><div class="k">1</div><div><h4>Why Claude chose this</h4>
+      ${why.length ? why.map(w=>`<div class="quote ${w.kind}">${w.kind==="thinking"?"":"<b>Said to you:</b> "}${esc(w.text || "(Claude thought here, but Claude Code stored the thinking without readable text.)")}</div>`).join("")
+        : `<p class="muted">Claude wrote no reasoning right before this call. It's usually following through on a plan from an earlier step, or calling several tools at once.</p>`}
+    </div></div>
+
+    <div class="stage"><div class="k">2</div><div><h4>Decided in loop turn ${R?.turn ?? "?"}</h4>
+      ${R ? `<p>Claude Code sent the whole conversation so far, <b>${fmtTok(R.context)} tokens</b>, to ${esc(R.model||"the model")}. The model answered with its reasoning and this tool call${R.output_tokens?`, writing <b>${fmtTok(R.output_tokens)} tokens</b>`:""}.</p>
+        <div class="facts-row">${R.ttft_ms!=null?`<span>first token after <b>${fmtMs(R.ttft_ms)}</b></span>`:""}${R.duration_ms!=null?`<span>request took <b>${fmtMs(R.duration_ms)}</b></span>`:""}${R.cost_usd!=null?`<span>cost <b>$${R.cost_usd.toFixed(4)}</b></span>`:""}<span><code>${esc(R.request_id)}</code></span></div>
+        ${R.ttft_ms!=null?`<p class="muted" style="font-size:12.5px">Time to first token is the network round trip plus the model reading the context. The rest is the model writing.</p>`:""}`
+        : `<p class="muted">The API request behind this step isn't linked yet. It appears once the transcript is read.</p>`}
+    </div></div>
+
+    <div class="stage"><div class="k">3</div><div><h4>Permission check</h4>${permission}</div></div>
+
+    <div class="stage"><div class="k">4</div><div><h4>Ran on your machine</h4>
+      <p>${t.status==="running"?"Running now.":`Took <b>${fmtMs(t.exec_ms ?? t.span_ms)}</b>${t.exec_ms!=null?" of pure execution":""}.`} Claude Code ran it itself. The model never touches your machine; it only asks.</p>
+      ${t.name==="Bash"?`<pre>$ ${esc(inp.command)}</pre>${inp.description?`<p class="muted" style="font-size:12.5px">Claude's own label: ${esc(inp.description)}</p>`:""}`:cmdOf(t)?`<pre>${esc(cmdOf(t))}</pre>`:""}
+      ${t.name==="Edit"&&inp.old_string!=null?`<pre>- ${esc(inp.old_string).replace(/\n/g,"\n- ")}\n+ ${esc(inp.new_string).replace(/\n/g,"\n+ ")}</pre>`:""}
+      ${(t.hosts||[]).length?`<div class="facts-row">Reached ${t.hosts.map(h=>`<span class="tag">${esc(h.host)}</span>`).join("")}</div>`:""}
+      ${(t.files||[]).length?`<div class="facts-row">${t.files.map(f=>`<span>${esc(f.action)} <code>${esc(f.path)}</code></span>`).join("")}</div>`:""}
+    </div></div>
+
+    <div class="stage"><div class="k">5</div><div><h4>${t.status==="failed"?"Failed, and the error went back to Claude":"Result went back into the context"}</h4>
+      ${t.status==="failed" ? `<pre class="err">${esc(t.error||"No error text recorded.")}</pre><p>Claude reads this error on its next turn and decides how to recover.</p>`
+        : `<p>${t.result_chars?`The output, about <b>${fmtTok(t.result_tokens_est)} tokens</b> (${t.result_chars.toLocaleString()} characters), was added to the conversation.`:"The output was added to the conversation."}
+           ${growth!=null?` The next request was <b>${fmtTok(growth)} tokens</b> bigger than this one: this result plus what Claude wrote.`:""}</p>`}
+      ${t.response?`<details><summary>Show the output</summary><pre>${esc(t.response)}</pre></details>`:""}
+      <details><summary>Show the exact input</summary><pre>${esc(JSON.stringify(inp,null,2))}</pre></details>
+    </div></div>`;
+}
+
+/* ---------- network ---------- */
+function renderNetwork(){
+  const S = scope(), api = S.api.filter(a=>!a.sidechain);
+  if(!api.length){ $("#network").innerHTML = `<p class="empty">No API requests recorded yet.</p>`; return; }
+  const maxMs = Math.max(1, ...api.map(a=>a.duration_ms||0));
+  $("#network").innerHTML = `<table><thead><tr><th>Turn</th><th>Time</th><th>Latency</th><th class="num">Sent</th><th class="num">Cached</th><th class="num">Written</th><th>Result</th></tr></thead><tbody>
+    ${api.map(a=>{ const cached = a.context? Math.round((a.cache_read||0)/a.context*100):0;
+      return `<tr><td>${a.failed?'<span class="red">retry</span>':a.turn}</td><td class="muted">${clock(a.t)}</td>
+      <td>${a.duration_ms!=null?`<div class="lat" title="first token ${fmtMs(a.ttft_ms)}, total ${fmtMs(a.duration_ms)}"><i style="left:0;width:${(a.ttft_ms||0)/maxMs*100}%;background:var(--model-soft)"></i><i style="left:${(a.ttft_ms||0)/maxMs*100}%;width:${Math.max(0,(a.duration_ms-(a.ttft_ms||0)))/maxMs*100}%;background:${a.failed?"var(--red)":"var(--model)"}"></i></div><div class="muted" style="font-size:12px">${fmtMs(a.duration_ms)}${a.ttft_ms?` · first token ${fmtMs(a.ttft_ms)}`:""}</div>`:'<span class="muted">needs telemetry</span>'}</td>
+      <td class="num">${a.failed?"–":fmtTok(a.context)}</td><td class="num">${a.failed?"–":cached+"%"}</td><td class="num">${a.failed?"–":fmtTok(a.output_tokens)}</td>
+      <td>${a.failed?`<span class="red">${esc(a.status_code||"")} ${esc((a.error||"failed").slice(0,40))}</span>`:'<span class="muted">ok</span>'}</td></tr>`; }).join("")}</tbody></table>
+`;
+}
+
+/* ---------- context window ---------- */
+function renderContext(){
+  const S = scope(), api = S.api.filter(a=>!a.sidechain && !a.failed);
+  if(!api.length){ $("#context").innerHTML = `<p class="empty">The context chart fills in as Claude makes requests.</p>`; return; }
+  const W = Math.max(300, $("#context").clientWidth - 28), H = 220, L = 46, B = 30, T = 14;
+  const max = Math.max(...api.map(a=>a.context + (a.output_tokens||0)));
+  const bw = Math.min(46, (W - L - 10) / api.length - 6);
+  const y = v => H - B - v / max * (H - B - T);
+  const o = [`<svg id="ctxchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Context size per loop turn">`];
+  [0, .5, 1].forEach(f => { const v = max*f; o.push(`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--hair")}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmtTok(Math.round(v))}</text>`); });
+  api.forEach((a,i) => { const x = L + 8 + i * (bw + 6), c = a.cache_read||0, n = a.context - c, out = a.output_tokens||0;
+    o.push(`<g><title>Turn ${a.turn}: ${fmtTok(c)} from cache, ${fmtTok(n)} new, ${fmtTok(out)} written</title>
+      <rect x="${x}" y="${y(c)}" width="${bw}" height="${y(0)-y(c)}" fill="${css("--model-soft")}" stroke="${css("--model")}" stroke-width=".8"/>
+      <rect x="${x}" y="${y(c+n)}" width="${bw}" height="${Math.max(1,y(c)-y(c+n))}" fill="${css("--model")}"/>
+      <rect x="${x}" y="${y(c+n+out)}" width="${bw}" height="${Math.max(1,y(c+n)-y(c+n+out))}" fill="${css("--tool")}"/>
+      <text x="${x+bw/2}" y="${H-B+14}" text-anchor="middle">${a.turn}</text></g>`); });
+  o.push(`<text x="${W-4}" y="${H-4}" text-anchor="end">loop turn</text></svg>`);
+  const last = api[api.length-1], first = api[0];
+  $("#context").innerHTML = o.join("") + `<div class="facts-row" style="padding:0 14px 12px"><span><i class="sw ttft"></i> read from cache</span><span><i class="sw model"></i> new to the model</span><span><i class="sw tools"></i> written by Claude</span>
+    <span>grew <b>${fmtTok(last.context - first.context)}</b> tokens across ${api.length} turns</span></div>`;
+}
+
+/* ---------- prompt doctor ---------- */
+const doc = {key:null, data:null, rewrite:null};
+async function loadDoctor(){
+  const d = st.data, S = scope();
+  const idx = S.idx ?? d.prompts.length-1;
+  if(idx<0){ return; }
+  const p = d.prompts[idx];
+  const key = [d.session.id, idx, S.tools.length, p.t_end, S.tools.filter(t=>t.status!=="running").length].join("|");
+  if(key===doc.key) return;
+  doc.key = key; doc.rewrite = null;
+  const r = await fetch(`/api/doctor?session=${encodeURIComponent(d.session.id)}&prompt=${idx}`);
+  doc.data = await r.json(); doc.idx = idx;
+  renderDoctor();
+}
+function markHedges(text, hedges){
+  let out = esc(text);
+  hedges.slice().sort((a,b)=>b.length-a.length).forEach(h => { out = out.replace(new RegExp("(?<![a-z])("+h.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![a-z])","gi"), '<span class="hedge">$1</span>'); });
+  return out;
+}
+function renderDoctor(){
+  const D = doc.data, el = $("#doctor");
+  if(!D || D.error){ el.innerHTML = `<p class="empty">${esc(D?.error||"The diagnosis appears once Claude has worked on a prompt.")}</p>`; return; }
+  const maxCost = Math.max(1, ...D.sentences.map(s=>s.cost_ms));
+  const stallMax = Math.max(1, ...D.stalls.map(s=>s.ms));
+  const ball = n => `<button class="chip" data-step="${n}">${n}</button>`;
+  el.innerHTML = `
+    <div>
+      <div class="doc-sum"><span><b>${D.chars.toLocaleString()}</b> characters, about <b>${fmtTok(D.tokens_est)}</b> tokens</span>
+        <span><b>${D.summary.turns}</b> loop turns, <b>${D.summary.steps}</b> steps</span>
+        <span><b>${fmtMs(D.summary.stall_ms)}</b> lost to stalls${D.summary.total_ms?` of ${fmtMs(D.summary.total_ms)}`:""}</span>
+        <span><b>${D.summary.hedges}</b> hedges, <b>${D.summary.duplicates}</b> repeated line${D.summary.duplicates===1?"":"s"}</span></div>
+      <h3 class="subhead">Your prompt, marked up</h3>
+      <ul class="redline">${D.sentences.map(s => {
+        const hot = s.cost_ms > 0 && s.cost_ms >= maxCost*0.5;
+        const tags = [s.duplicate?"said twice":"", s.hedges.length?"hedged: Claude has to guess what you want":"", (!s.action && /imagine|hypothetic|later/i.test(s.text))?"hypothetical: not something to do now":""].filter(Boolean);
+        return `<li><div class="cost ${hot?"hot":""}">${s.cost_ms?`<b>${fmtMs(s.cost_ms)}</b>steps ${s.steps.join(", ")}`:""}</div>
+          <div><span class="${s.duplicate?"dup":""}">${markHedges(s.text, s.hedges)}</span>${tags.length?`<div class="tagline">${tags.join(" · ")}</div>`:""}</div></li>`; }).join("")}</ul>
+      <p class="hint">The time beside a line is how long the stalled steps that share its words took. It's matched by shared words, so read it as a pointer, not a verdict.</p>
+      <h3 class="subhead">Where it stalled</h3>
+      <ul class="stalls">${D.stalls.length ? D.stalls.map(s => `<li><div class="head"><b>${esc(s.title)}</b><span>${fmtMs(s.ms)}</span></div>
+        <div class="meter" style="width:${s.ms/stallMax*100}%"></div><p class="muted">${esc(s.detail)}</p><p class="fix">${esc(s.fix)}</p>
+        ${s.steps.length?`<div>Steps ${s.steps.map(ball).join(" ")}</div>`:""}</li>`).join("") : `<li class="muted">No stalls. This prompt ran clean.</li>`}</ul>
+    </div>
+    <div class="lean">
+      <h3 class="subhead">Leaner prompt</h3>
+      <div class="bar"><span class="muted"><b style="color:var(--ink)">${D.chars.toLocaleString()}</b> → <b style="color:var(--ink)">${D.lean_chars.toLocaleString()}</b> characters, built only from your prompt and what this project's sessions actually found</span></div>
+      <div style="padding:0 14px"><pre id="leanText">${esc(D.lean)}</pre></div>
+      <div class="bar"><button class="btn" id="copyLean">Copy</button>
+        <button class="btn primary" id="rewriteBtn">Rewrite with Claude Code</button>
+        <span class="muted" style="font-size:12.5px">Runs <code>claude -p</code> on your machine with this record. Uses your Claude Code plan.</span></div>
+      <div id="rewriteOut" style="padding:0 14px"></div>
+      ${D.facts.history && D.facts.history.sessions ? `<h3 class="subhead">From ${D.facts.history.sessions} earlier session${D.facts.history.sessions===1?"":"s"} in this project</h3>
+        <div style="padding:0 14px;font-size:13.5px">${D.facts.history.files.length?`<p>Files Claude keeps touching: ${D.facts.history.files.map(f=>`<code>${esc(f)}</code>`).join(", ")}</p>`:""}
+        ${D.facts.history.commands.length?`<p>Commands that worked: ${D.facts.history.commands.map(c=>`<code>${esc(c)}</code>`).join(", ")}</p>`:""}
+        ${D.facts.history.failing.length?`<p class="red">Commands that failed: ${D.facts.history.failing.map(c=>`<code>${esc(c)}</code>`).join(", ")}</p>`:""}
+        <p class="muted">Facts like these belong in CLAUDE.md, so every prompt starts with them for free.</p></div>` : ""}
+    </div>`;
+  el.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { const t = st.data.tools.find(x=>x.seq===Number(b.dataset.step) && x.prompt===doc.idx) || st.data.tools.find(x=>x.seq===Number(b.dataset.step)); if(t){ select(t.id); $("#anatomy").scrollIntoView({behavior:"smooth",block:"nearest"}); } });
+  $("#copyLean").onclick = async () => { await navigator.clipboard.writeText(D.lean); $("#copyLean").textContent = "Copied"; setTimeout(()=>$("#copyLean").textContent="Copy", 1500); };
+  $("#rewriteBtn").onclick = rewrite;
+  if(doc.rewrite) showRewrite(doc.rewrite);
+}
+async function rewrite(){
+  const b = $("#rewriteBtn"); b.disabled = true; b.textContent = "Claude Code is rewriting…";
+  $("#rewriteOut").innerHTML = `<p class="muted">This takes a little while. Claude Code reads the prompt and the record, then answers.</p>`;
+  const r = await fetch("/api/rewrite", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({session:st.data.session.id, prompt:doc.idx})});
+  doc.rewrite = await r.json(); b.disabled = false; b.textContent = "Rewrite with Claude Code"; showRewrite(doc.rewrite);
+}
+function showRewrite(R){
+  $("#rewriteOut").innerHTML = R.error ? `<p class="red">${esc(R.error)}</p>`
+    : `<p><b>Claude Code's rewrite</b> <span class="muted">${R.chars.toLocaleString()} characters</span></p><pre>${esc(R.text)}</pre>`;
+}
+
+/* ---------- problems ---------- */
+function renderProblems(){
+  const S = scope();
+  const label = {error:"Error", warn:"Warning", wait:"Paused", info:"Note"};
+  $("#problems").innerHTML = S.notes.length ? S.notes.map(n => `<li class="${n.level}"><span class="lvl">${label[n.level]||n.level}<div class="muted" style="font:12px var(--body)">${clock(n.t)}</div></span><span>${esc(n.text)}${n.ref&&st.data.tools.some(t=>t.id===n.ref)?` <button class="chip" data-ref="${esc(n.ref)}">Open step ${st.data.tools.find(t=>t.id===n.ref).seq}</button>`:""}</span></li>`).join("")
+    : `<li><span></span><span class="muted">Nothing went wrong and nothing paused. Clean run.</span></li>`;
+  document.querySelectorAll("#problems [data-ref]").forEach(b => b.onclick = () => { select(b.dataset.ref); $("#anatomy").scrollIntoView({behavior:"smooth", block:"nearest"}); });
+}
+</script>
+</body>
+</html>

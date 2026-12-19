@@ -95,14 +95,6 @@ def explain(tool: str, inp: dict | None) -> str:
     return f"Using the {t} tool"
 
 
-# What the words and animations in Claude Code's own terminal mean.
-# Shown in the map's legend so a newcomer can decode the UI.
-GLOSSARY = [
-    ("✻ shimmering word", "Claude is thinking. The word itself is random flavour text, not a status."),
-    ("● tool line", "A tool call: the name, then what it was given."),
-    ("⎿ indented line", "What that tool returned."),
-    ("Plan mode", "Claude may only read and plan; it changes nothing until you approve."),
-]
 
 
 def tool_kind(tool: str) -> str:
@@ -115,4 +107,55 @@ def tool_kind(tool: str) -> str:
         return "run"
     if tool in ("Task", "Agent"):
         return "delegate"
+    if tool.startswith("mcp__"):
+        return "mcp"
+    if tool in ("WebSearch", "WebFetch"):
+        return "web"
     return "other"
+
+
+URL_RE = re.compile(r"https?://([A-Za-z0-9.-]+)")
+NET_COMMANDS = [
+    (r"\b(pip3?|uv pip|poetry) (install|add)\b", "pypi.org", "installing Python packages"),
+    (r"\b(npm|pnpm|yarn|bun) (install|add|i)\b", "registry.npmjs.org", "installing JavaScript packages"),
+    (r"\bgit (push|pull|fetch|clone)\b", "git remote", "talking to the git remote"),
+    (r"\b(docker (pull|push)|docker-compose pull)\b", "container registry", "pulling or pushing images"),
+    (r"\bcargo (install|add|build|fetch)\b", "crates.io", "fetching Rust crates"),
+    (r"\bgo (get|mod download)\b", "proxy.golang.org", "fetching Go modules"),
+    (r"\bgh \w+", "api.github.com", "calling the GitHub CLI"),
+    (r"\bapt(-get)? install\b", "OS package mirror", "installing system packages"),
+]
+
+
+def network_targets(tool: str, inp: dict | None) -> list[dict]:
+    """Which outside machines this tool call reaches, and why."""
+    inp = inp or {}
+    out = []
+    if tool == "WebFetch" and inp.get("url"):
+        m = URL_RE.search(inp["url"])
+        out.append({"host": m.group(1) if m else inp["url"], "why": "fetching a web page"})
+    elif tool == "WebSearch":
+        out.append({"host": "web search (run by Anthropic)", "why": f"searching for “{_clip(inp.get('query', ''), 40)}”"})
+    elif tool == "Bash":
+        cmd = inp.get("command", "")
+        for host in dict.fromkeys(URL_RE.findall(cmd)):
+            out.append({"host": host, "why": "a URL in the command"})
+        for pattern, host, why in NET_COMMANDS:
+            if re.search(pattern, cmd):
+                out.append({"host": host, "why": why})
+        m = re.search(r"\bssh\s+(?:-\S+\s+)*([\w.@-]+)", cmd)
+        if m:
+            out.append({"host": m.group(1).split("@")[-1], "why": "opening an SSH session"})
+    elif tool.startswith("mcp__"):
+        server = tool.split("__")[1] if "__" in tool else tool
+        out.append({"host": f"MCP server “{server}”", "why": "calling a connector tool"})
+    return out
+
+
+def files_touched(tool: str, inp: dict | None) -> list[dict]:
+    inp = inp or {}
+    path = inp.get("file_path") or inp.get("notebook_path")
+    if not path:
+        return []
+    action = {"Read": "read", "Write": "created", "Edit": "edited", "MultiEdit": "edited", "NotebookEdit": "edited"}.get(tool)
+    return [{"path": _short(path), "action": action}] if action else []
