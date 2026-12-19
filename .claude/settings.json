@@ -1,0 +1,158 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\TUSHAR\\AppData\\Local\\Programs\\Python\\Python311\\python.exe' 'D:\\Project-101\\EXplodium\\explodium\\hooks.py'",
+            "timeout": 5
+          }
+        ],
+        "matcher": "*"
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\TUSHAR\\AppData\\Local\\Programs\\Python\\Python311\\python.exe' 'D:\\Project-101\\EXplodium\\explodium\\hooks.py'",
+            "timeout": 5
+          }
+        ],
+        "matcher": "*"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\TUSHAR\\AppData\\Local\\Programs\\Python\\Python311\\python.exe' 'D:\\Project-101\\EXplodium\\explodium\\hooks.py'",
+            "timeout": 5
+          }
+        ],
+        "matcher": "*"
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\TUSHAR\\AppData\\Local\\Programs\\Python\\Python311\\python.exe' 'D:\\Project-101\\EXplodium\\explodium\\hooks.py'",
+            "timeout": 5
+          }
+        ],
+        "matcher": "*"
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\TUSHAR\\AppData\\Local\\Programs\\Python\\Python311\\python.exe' 'D:\\Project-101\\EXplodium\\explodium\\hooks.py'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\TUSHAR\\AppData\\Local\\Programs\\Python\\Python311\\python.exe' 'D:\\Project-101\\EXplodium\\explodium\\hooks.py'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\TUSHAR\\AppData\\Local\\Programs\\Python\\Python311\\python.exe' 'D:\\Project-101\\EXplodium\\explodium\\hooks.py'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\TUSHAR\\AppData\\Local\\Programs\\Python\\Python311\\python.exe' 'D:\\Project-101\\EXplodium\\explodium\\hooks.py'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\TUSHAR\\AppData\\Local\\Programs\\Python\\Python311\\python.exe' 'D:\\Project-101\\EXplodium\\explodium\\hooks.py'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\TUSHAR\\AppData\\Local\\Programs\\Python\\Python311\\python.exe' 'D:\\Project-101\\EXplodium\\explodium\\hooks.py'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\TUSHAR\\AppData\\Local\\Programs\\Python\\Python311\\python.exe' 'D:\\Project-101\\EXplodium\\explodium\\hooks.py'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\TUSHAR\\AppData\\Local\\Programs\\Python\\Python311\\python.exe' 'D:\\Project-101\\EXplodium\\explodium\\hooks.py'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'C:\\Users\\TUSHAR\\AppData\\Local\\Programs\\Python\\Python311\\python.exe' 'D:\\Project-101\\EXplodium\\explodium\\hooks.py'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/json",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://127.0.0.1:7777",
+    "OTEL_LOGS_EXPORT_INTERVAL": "1000"
+  }
+}
