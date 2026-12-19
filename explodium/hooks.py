@@ -97,7 +97,7 @@ def handle(con, d, now):
         con.execute(
             "INSERT OR IGNORE INTO tools(id, session_id, seq, name, kind, explain, input, t_start, status, agent_id, hosts, files) "
             "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-            (_tool_id(d, now), sid, seq, name, tool_kind(name), explain(name, inp), db.clip(inp), now, "running",
+            (_tool_id(d, now), sid, seq, name, tool_kind(name), explain(name, inp), db.clip_input(inp), now, "running",
              d.get("agent_id"), json.dumps(network_targets(name, inp)), json.dumps(files_touched(name, inp))))
 
     elif ev == "PermissionRequest":
@@ -168,7 +168,7 @@ def main():
         return
     now = float(os.environ.get("EXPLODIUM_NOW") or time.time())  # EXPLODIUM_NOW is for replays and tests
     try:
-        d = json.load(sys.stdin)
+        d = json.load(sys.stdin.buffer)  # bytes: Claude Code sends UTF-8, Windows text stdin is cp1252
     except Exception:
         return
     try:

@@ -80,6 +80,14 @@ def clip(value, n: int = MAX_TEXT) -> str | None:
     return s if len(s) <= n else s[:n] + f"\n… [{len(s) - n} more characters]"
 
 
+def clip_input(inp) -> str | None:
+    """Tool input as JSON. If it's too long, shorten its long values: cutting the JSON itself makes it unreadable."""
+    s = json.dumps(inp, ensure_ascii=False, default=str)
+    if len(s) > MAX_TEXT and isinstance(inp, dict):
+        s = json.dumps({k: clip(v, 2000) if isinstance(v, str) else v for k, v in inp.items()}, ensure_ascii=False, default=str)
+    return clip(s)
+
+
 def note(con, session_id, t, level, kind, text, ref=None):
     con.execute(
         "INSERT INTO notes(session_id, t, level, kind, text, ref) VALUES (?,?,?,?,?,?)",

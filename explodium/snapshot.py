@@ -93,6 +93,8 @@ def build(con, session_id=None):
     # ---- each tool call, exploded into its parts
     for t in tools:
         t["input"] = _json(t["input"])
+        if isinstance(t["input"], str):  # too long when recorded, so the JSON was cut off
+            t["input"] = {"truncated": t["input"]}
         t["hosts"] = _json(t["hosts"]) or []
         t["files"] = _json(t["files"]) or []
         t["prompt"] = prompt_of(t["t_start"])

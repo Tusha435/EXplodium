@@ -17,12 +17,12 @@
   --model:#7FD3EC; --model-soft:#2C6C86; --tool:#F2B35B; --tool-soft:#7A5A2A; --net:#B9BCFF; --red:#FF7D6E; --ok:#7FDCA0;
 }}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--body)}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--body);overflow-wrap:break-word}
 body{background-image:linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);background-size:48px 48px;background-position:-1px -1px}
 body::before{content:"";position:fixed;inset:0;background:var(--paper);opacity:.82;pointer-events:none;z-index:-1}
 button,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--model);outline-offset:2px}
-code,.code{font-family:var(--code);font-size:12.5px}
+code,.code{font-family:var(--code);font-size:12.5px;overflow-wrap:anywhere}
 .sheet{max-width:1680px;margin:0 auto;padding:18px 22px 40px}
 .frame{border:1.5px solid var(--ink);background:var(--paper)}
 
@@ -34,7 +34,7 @@ code,.code{font-family:var(--code);font-size:12.5px}
 .mark h1{font:600 34px/1 var(--display);letter-spacing:.5px;margin:0}
 .mark h1 span{font-weight:400}
 .mark p{margin:0;color:var(--graphite);font-size:13.5px;max-width:28ch;line-height:1.25}
-.meta{display:grid;grid-template-columns:repeat(4,minmax(0,auto));gap:2px 26px;align-content:center;font-size:13px}
+.meta{margin:0;padding:10px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,auto));gap:2px 26px;align-content:center;font-size:13px}
 .meta dt{color:var(--graphite);font-size:12px}
 .meta dd{margin:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34ch}
 .meta select{background:transparent;border:1px solid var(--hair-strong);padding:1px 4px;max-width:30ch}
@@ -67,7 +67,7 @@ code,.code{font-family:var(--code);font-size:12.5px}
 
 /* panels */
 .panel{border:1.5px solid var(--ink);background:var(--paper);margin-top:14px;min-width:0}
-.panel>header{display:flex;align-items:baseline;gap:14px;padding:8px 14px;border-bottom:1px solid var(--hair-strong)}
+.panel>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:8px 14px;border-bottom:1px solid var(--hair-strong)}
 .panel>header h2{font:600 20px/1.1 var(--display);margin:0;letter-spacing:.3px}
 .panel>header p{margin:0;color:var(--graphite);font-size:13px}
 .panel>header .right{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
@@ -102,13 +102,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 /* steps */
 .steps{list-style:none;margin:0;padding:0}
 .steps li{border-bottom:1px solid var(--hair)}
-.steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:34px 1fr auto;gap:10px;width:100%;padding:9px 14px;cursor:pointer}
+.steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;width:100%;padding:9px 14px;cursor:pointer}
 .steps button:hover{background:var(--paper-deep)}
 .steps button:focus-visible{outline:2px solid var(--model);outline-offset:-2px}
 .steps li.sel button{background:var(--paper-deep);box-shadow:inset 3px 0 0 var(--ink)}
 .ball{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 13px var(--display);font-variant-numeric:tabular-nums}
 .ball.failed{border-color:var(--red);color:var(--red)} .ball.running,.ball.waiting{border-style:dashed}
-.steps .what{font-size:14px}
+.steps .what{font-size:14px;overflow-wrap:anywhere}
 .steps .why{font-size:12.5px;color:var(--graphite);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .steps .dur{font-size:12.5px;color:var(--graphite);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .answer{padding:10px 14px;border-top:1px solid var(--hair-strong);font-size:13.5px}
@@ -116,9 +116,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 
 /* anatomy */
 #anatomy{padding:4px 14px 14px}
-.anatomy h3{font:600 22px/1.15 var(--display);margin:10px 0 2px}
+.anatomy h3{overflow-wrap:anywhere;font:600 22px/1.15 var(--display);margin:10px 0 2px}
 .anatomy .sub{color:var(--graphite);font-size:13px;margin:0 0 6px}
-.stage{display:grid;grid-template-columns:30px 1fr;gap:10px;position:relative;padding:10px 0 4px}
+.stage{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;position:relative;padding:10px 0 4px}
 .stage::before{content:"";position:absolute;left:14px;top:38px;bottom:-10px;border-left:1px dashed var(--hair-strong)}
 .stage:last-child::before{display:none}
 .stage .k{width:28px;height:28px;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 14px var(--display);background:var(--paper)}
@@ -131,13 +131,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 pre{margin:6px 0;padding:8px 10px;background:var(--paper-deep);border:1px solid var(--hair);font:12px/1.5 var(--code);white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
 pre.err{border-left:3px solid var(--red)}
 details summary{cursor:pointer;font-size:13px;color:var(--graphite);margin-top:6px}
+.cmds code{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:3px 0;padding-left:8px;border-left:2px solid var(--hair-strong)}
 .tag{display:inline-block;border:1px solid var(--hair-strong);padding:0 6px;font-size:12px;margin:2px 4px 0 0}
 
 /* network + context */
 .lat{position:relative;height:10px;min-width:120px;border-left:1px solid var(--hair-strong)}
 .lat i{position:absolute;top:0;height:100%}
 .problems{list-style:none;margin:0;padding:0}
-.problems li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 14px;border-bottom:1px solid var(--hair);font-size:13.5px}
+.problems li{display:grid;overflow-wrap:anywhere;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:8px 14px;border-bottom:1px solid var(--hair);font-size:13.5px}
 .problems .lvl{font:600 13px var(--display)}
 .problems .error .lvl{color:var(--red)}
 #ctxchart{display:block;width:100%}
@@ -149,7 +150,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--graphite);margin-top:6
 .doc-sum{display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 14px;font-size:13px;color:var(--graphite)}
 .doc-sum b{color:var(--ink)}
 .redline{list-style:none;margin:0;padding:0}
-.redline li{display:grid;grid-template-columns:112px 1fr;gap:12px;padding:6px 14px;border-bottom:1px solid var(--hair);font-size:14px}
+.redline li{display:grid;overflow-wrap:anywhere;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:6px 14px;border-bottom:1px solid var(--hair);font-size:14px}
 .redline .cost{font-size:12px;color:var(--graphite);font-variant-numeric:tabular-nums;text-align:right}
 .redline .cost b{display:block;font:600 15px var(--display);color:var(--ink)}
 .redline .cost.hot b{color:var(--red)}
@@ -162,19 +163,19 @@ details summary{cursor:pointer;font-size:13px;color:var(--graphite);margin-top:6
 .stalls .head b{font:600 16px var(--display)}
 .stalls .head span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--graphite);font-size:13px;white-space:nowrap}
 .stalls .meter{height:4px;background:var(--red);opacity:.7;margin:4px 0}
-.stalls p{margin:2px 0;font-size:13.5px}
+.stalls p{margin:2px 0;font-size:13.5px;overflow-wrap:anywhere}
 .stalls .fix{border-left:2px solid var(--ok);padding-left:8px}
 .lean pre{font:13px/1.55 var(--code);max-height:none;background:var(--paper)}
 .lean .bar{display:flex;gap:8px;align-items:center;padding:6px 14px;flex-wrap:wrap}
 .btn{border:1.5px solid var(--ink);background:var(--paper);padding:4px 12px;cursor:pointer;font-weight:600}
 .btn.primary{background:var(--ink);color:var(--paper)}
 .btn:disabled{opacity:.5;cursor:progress}
-@media (max-width:1100px){.doctor{grid-template-columns:1fr}.doctor>div+div{border-left:0;border-top:1px solid var(--hair-strong)}}
+@media (max-width:1100px){.doctor{grid-template-columns:minmax(0,1fr)}.doctor>div+div{border-left:0;border-top:1px solid var(--hair-strong)}}
 footer{margin-top:18px;color:var(--graphite);font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap}
 footer a{color:inherit}
 
-@media (max-width:1200px){.grid3{grid-template-columns:1fr 1fr}.grid3>.anatomy-panel{grid-column:1/-1}.grid2{grid-template-columns:1fr}.clocks{grid-template-columns:repeat(2,1fr)}.split{grid-column:1/-1;border-top:1px solid var(--hair-strong)}.title{grid-template-columns:1fr}.title>div{border-right:0;border-bottom:1px solid var(--hair-strong)}}
-@media (max-width:720px){.grid3{grid-template-columns:1fr}.meta{grid-template-columns:1fr 1fr}.sheet{padding:10px}}
+@media (max-width:1200px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3>.anatomy-panel{grid-column:1/-1}.grid2{grid-template-columns:minmax(0,1fr)}.status{min-width:0}.clocks{grid-template-columns:repeat(2,1fr)}.split{grid-column:1/-1;border-top:1px solid var(--hair-strong)}.title{grid-template-columns:1fr}.title>div{border-right:0;border-bottom:1px solid var(--hair-strong)}}
+@media (max-width:720px){.grid3{grid-template-columns:minmax(0,1fr)}.meta{grid-template-columns:repeat(2,minmax(0,1fr))}.meta select{max-width:100%}.redline li{grid-template-columns:72px minmax(0,1fr)}.sheet{padding:10px}}
 @media (prefers-reduced-motion:reduce){.lamp.live{animation:none}#timeline animate{display:none}}
 </style>
 </head>
@@ -255,6 +256,16 @@ function now(){ return Date.now()/1000 + st.skew; }
 const KIND_COLOR = k => ({change:css("--tool"), run:css("--tool"), look:css("--tool"), web:css("--net"), mcp:css("--net"), delegate:css("--model")}[k] || css("--tool"));
 const LOOP = [["prompt","Your prompt"],["model","Model reads the context and thinks"],["decide","Writes tool calls"],["waiting","Asks your permission"],["tools","Tool runs on your machine"],["result","Result joins the context"],["done","Answers you"]];
 
+// Replace an element's content only when it really changed. Rebuilding identical content every
+// second would close open details, drop text selections and reset menus while you're using them.
+function setHTML(el, html){
+  if(el._html === html) return false;
+  const open = new Set([...el.querySelectorAll("details[open][data-key]")].map(d => d.dataset.key));
+  el.innerHTML = html; el._html = html;
+  if(open.size) el.querySelectorAll("details[data-key]").forEach(d => { if(open.has(d.dataset.key)) d.open = true; });
+  return true;
+}
+
 async function tick(){
   try{
     const q = st.session ? "?session="+encodeURIComponent(st.session) : "";
@@ -262,7 +273,9 @@ async function tick(){
     const txt = await r.text();
     const d = JSON.parse(txt);
     st.skew = d.now - Date.now()/1000;
-    if(txt !== st.lastJson){ st.lastJson = txt; st.data = d; render(); }
+    // "now" is different in every response, so leave it out when checking for news
+    const key = JSON.stringify({...d, now:0});
+    if(key !== st.lastJson){ st.lastJson = key; st.data = d; render(); }
     st.online = true;
   }catch(e){ st.online = false; renderStatus(); }
 }
@@ -274,16 +287,16 @@ function scope(){
   const n = d.prompts.length;
   const idx = st.prompt==="all" ? null : st.prompt==="latest" ? n-1 : Number(st.prompt);
   const inScope = x => idx==null || x.prompt===idx;
-  const p = idx==null ? null : d.prompts[idx];
-  const t0 = idx==null ? (d.prompts[0]?.t_start ?? d.session.started) : p.t_start;
-  const t1 = idx==null ? Math.max(...d.prompts.map(p=>p.t_end ?? now())) : (p.t_end ?? now());
+  const p = d.prompts[idx] ?? null;  // null for the whole session, or before the first prompt
+  const t0 = idx==null ? (d.prompts[0]?.t_start ?? d.session.started) : (p?.t_start ?? d.session.started);
+  const t1 = idx==null && d.prompts.length ? Math.max(...d.prompts.map(p=>p.t_end ?? now())) : (p?.t_end ?? now());
   return {idx, inScope, p, t0, t1, tools:d.tools.filter(inScope), api:d.api.filter(inScope), notes:d.notes.filter(n => n.t>=t0-0.5 && n.t<=t1+0.5), reasoning:d.reasoning.filter(inScope)};
 }
 
 function render(){
   const d = st.data;
-  if(d.empty){ $("#meta").innerHTML=""; $("#status").innerHTML = `<span class="lamp idle"></span><div><b>Nothing recorded yet</b><small>Run claude in this project and give it a task.</small></div>`;
-    $("#timeline").innerHTML=""; $("#steps").innerHTML=`<li class="empty">Steps appear here the moment Claude Code starts working.</li>`; return; }
+  if(d.empty){ setHTML($("#meta"), ""); setHTML($("#status"), `<span class="lamp idle"></span><div><b>Nothing recorded yet</b><small>Run claude in this project and give it a task.</small></div>`);
+    setHTML($("#timeline"), ""); setHTML($("#steps"), `<li class="empty">Steps appear here the moment Claude Code starts working.</li>`); return; }
   if(!st.session) st.session = d.session.id;
   renderMeta(); renderStatus(); renderClocks(); renderChips(); renderHints(); renderTimeline(); renderParts(); renderSteps(); renderAnatomy(); renderNetwork(); renderContext(); renderProblems(); loadDoctor();
   $("#foot").textContent = `Recorded in .explodium/explodium.db · session ${d.session.id} · ${d.totals.tool_calls} tool calls, ${d.totals.api_calls} API requests`;
@@ -293,11 +306,11 @@ function render(){
 function renderMeta(){
   const d = st.data, s = d.session;
   const opts = d.sessions.map(x => `<option value="${esc(x.id)}" ${x.id===s.id?"selected":""}>${esc(new Date((x.last_prompt||x.started)*1000).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}))} · ${x.prompt_count} prompt${x.prompt_count===1?"":"s"}</option>`).join("");
-  $("#meta").innerHTML = `
+  setHTML($("#meta"), `
     <div><dt>Session</dt><dd><select id="sessSel" aria-label="Session">${opts}</select></dd></div>
     <div><dt>Project</dt><dd title="${esc(s.cwd)}">${esc((s.cwd||"").split("/").slice(-2).join("/"))}</dd></div>
     <div><dt>Model</dt><dd>${esc(s.model||"–")}</dd></div>
-    <div><dt>Branch</dt><dd>${esc(s.git_branch||"–")}</dd></div>`;
+    <div><dt>Branch</dt><dd>${esc(s.git_branch||"–")}</dd></div>`);
   $("#sessSel").onchange = e => { st.session = e.target.value; st.prompt="latest"; st.selected=null; st.follow=true; st.lastJson=""; tick(); };
 }
 
@@ -311,17 +324,16 @@ function renderStatus(){
     idle:["idle","Idle", d.prompts.length? "Finished. Waiting for your next prompt." : "Waiting for your first prompt."],
   }[L.state];
   const off = st.online===false ? `<small class="red">Dashboard lost contact with the EXplodium server.</small>` : "";
-  $("#status").innerHTML = `<span class="lamp ${map[0]} ${L.state!=="idle"?"live":""}" aria-hidden="true"></span><div><b>${map[1]}</b><small>${esc(map[2])}</small>${off}</div>`;
+  setHTML($("#status"), `<span class="lamp ${map[0]} ${L.state!=="idle"?"live":""}" aria-hidden="true"></span><div><b>${map[1]}</b><small>${esc(map[2])}</small>${off}</div>`);
   const stage = {model:"model",tools:"tools",waiting:"waiting",idle: d.prompts.length?"done":"prompt"}[L.state];
-  $("#loop").innerHTML = LOOP.map(([k,l],i)=>`<span class="${k===stage?"on":""}">${esc(l)}</span>${i<LOOP.length-1?'<i aria-hidden="true">›</i>':''}`).join("") + `<i aria-hidden="true">&nbsp;↺ repeats until no more tool calls</i>`;
+  setHTML($("#loop"), LOOP.map(([k,l],i)=>`<span class="${k===stage?"on":""}">${esc(l)}</span>${i<LOOP.length-1?'<i aria-hidden="true">›</i>':''}`).join("") + `<i aria-hidden="true">&nbsp;↺ repeats until no more tool calls</i>`);
 }
 
 function renderClocks(){
   const d = st.data, S = scope();
   const T = st.prompt==="all"
     ? d.timing.reduce((a,t)=>({model_ms:a.model_ms+t.model_ms, tools_ms:a.tools_ms+t.tools_ms, wait_ms:a.wait_ms+t.wait_ms, total_ms:a.total_ms+t.total_ms, api_ms:a.api_ms+t.api_ms, ttft_ms:a.ttft_ms.concat(t.ttft_ms), api_calls:a.api_calls+t.api_calls}), {model_ms:0,tools_ms:0,wait_ms:0,total_ms:0,api_ms:0,ttft_ms:[],api_calls:0})
-    : {...d.timing[S.idx]};
-  if(!T) return;
+    : {...(d.timing[S.idx] ?? {model_ms:0,tools_ms:0,wait_ms:0,total_ms:0,api_ms:0,ttft_ms:[],api_calls:0})};
   // advance the live clock between server updates
   const L = d.live, live = d.prompts.length && d.prompts[d.prompts.length-1].t_end==null && (st.prompt==="latest"||st.prompt==="all"||Number(st.prompt)===d.prompts.length-1);
   if(live){ const extra = (now()-d.now)*1000; T.total_ms += extra; if(L.state==="model") T.model_ms += extra; else if(L.state==="tools") T.tools_ms += extra; else if(L.state==="waiting") T.wait_ms += extra; }
@@ -330,7 +342,7 @@ function renderClocks(){
   const toks = S.api.reduce((a,x)=>a+(x.output_tokens||0),0), ctx = S.api.filter(a=>!a.failed).reduce((a,x)=>Math.max(a,x.context||0),0);
   const cost = S.api.some(a=>a.cost_usd) ? S.api.reduce((a,x)=>a+(x.cost_usd||0),0) : null;
   const overhead = T.api_ms && !live ? Math.max(0, T.model_ms - T.api_ms) : null;
-  $("#clocks").innerHTML = `
+  setHTML($("#clocks"), `
     <div class="clock"><div class="n">${fmtClock(T.model_ms)}</div><div class="l"><i class="sw model"></i>Thinking (model)</div></div>
     <div class="clock"><div class="n">${fmtClock(T.tools_ms)}</div><div class="l"><i class="sw tools"></i>Running tools</div></div>
     <div class="clock"><div class="n">${fmtClock(T.wait_ms)}</div><div class="l"><i class="sw wait"></i>Waiting on you</div></div>
@@ -342,14 +354,14 @@ function renderClocks(){
         <span>first token in <b>${ttft?fmtMs(ttft):"–"}</b> (median)</span><span><b>${fmtTok(toks)}</b> tokens written</span>
         <span>context peak <b>${fmtTok(ctx)}</b></span>${cost!=null?`<span><b>$${cost.toFixed(3)}</b> spent</span>`:""}
         ${overhead!=null?`<span title="Model time the API calls don't account for: hooks, Claude Code's own processing, the terminal.">local overhead <b>${fmtMs(overhead)}</b></span>`:""}</div>
-    </div>`;
+    </div>`);
 }
 
 function renderChips(){
   const d = st.data;
   const chips = [["latest","Latest prompt"], ...d.prompts.map((p,i)=>[String(i), "Prompt "+(i+1)]), ["all","Whole session"]];
   if(d.prompts.length<=1) chips.splice(1, d.prompts.length);
-  $("#promptChips").innerHTML = chips.map(([v,l])=>`<button class="chip" data-p="${v}" aria-pressed="${st.prompt===v}">${l}</button>`).join("");
+  setHTML($("#promptChips"), chips.map(([v,l])=>`<button class="chip" data-p="${v}" aria-pressed="${st.prompt===v}">${l}</button>`).join(""));
   document.querySelectorAll("#promptChips .chip").forEach(b=>b.onclick=()=>{ st.prompt=b.dataset.p; st.selected=null; st.follow=true; render(); });
 }
 
@@ -357,7 +369,7 @@ function renderHints(){
   const t = st.data.totals, h = [];
   if(!t.has_telemetry) h.push("Network timings (latency, time to first token, retries, cost) arrive through Claude Code telemetry. Run install.py on this project and restart claude to turn them on.");
   if(!t.has_transcript) h.push("Claude's reasoning comes from the session transcript. It shows up once this server can read the transcript file.");
-  $("#hints").innerHTML = h.map(x=>`<p class="hint">${esc(x)}</p>`).join("");
+  setHTML($("#hints"), h.map(x=>`<p class="hint">${esc(x)}</p>`).join(""));
 }
 
 /* ---------- the hero: exploded timeline ---------- */
@@ -383,15 +395,19 @@ function renderTimeline(){
   const H = y + 8;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
   const o = [];
+  const tw = s => String(s).length*6.2;  // rough width of an 11px label
+  // a label to the right of x, or right-aligned at the edge (with a halo, so it reads over a bar) when it wouldn't fit
+  const sideLabel = (xx, yy, s, fill) => xx+tw(s) <= W-2 ? `<text x="${xx}" y="${yy}" font-size="11" fill="${fill}">${esc(s)}</text>`
+    : `<text x="${W-4}" y="${yy}" font-size="11" fill="${fill}" text-anchor="end" style="paint-order:stroke;stroke:${css("--paper")};stroke-width:4px">${esc(s)}</text>`;
   o.push(`<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="${ink}" stroke-width="1.4"/></pattern>
     <pattern id="hatchR" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="5" stroke="${red}" stroke-width="1.2"/></pattern></defs>`);
   // axis
-  const step = [1,2,5,10,15,30,60,120,300,600,1800,3600].find(s => span/s <= 12) || 3600;
-  for(let s=0; s<=span; s+=step){ const xx = x(S.t0+s); o.push(`<line x1="${xx}" y1="18" x2="${xx}" y2="${H-8}" stroke="${hair}"/><text class="tick" x="${xx+3}" y="14">${s>=60? Math.floor(s/60)+"m"+(s%60?String(s%60).padStart(2,"0"):"") : s+"s"}</text>`); }
+  const step = [1,2,5,10,15,30,60,120,300,600,1800,3600].find(s => span/s <= Math.max(3, Math.min(12, (RX-LX)/48))) || 3600;
+  for(let s=0; s<=span; s+=step){ const xx = x(S.t0+s); o.push(`<line x1="${xx}" y1="18" x2="${xx}" y2="${H-8}" stroke="${hair}"/>${xx+30<=W ? `<text class="tick" x="${xx+3}" y="14">${s>=60? Math.floor(s/60)+"m"+(s%60?String(s%60).padStart(2,"0"):"") : s+"s"}</text>` : ""}`); }
   lanes.forEach(l => { o.push(`<line x1="0" y1="${l.y}" x2="${W}" y2="${l.y}" stroke="${css("--hair-strong")}"/><text class="lane-label" x="8" y="${l.y+18}">${l.label}</text><text class="lane-sub" x="8" y="${l.y+32}">${l.sub}</text>`); });
   // prompt cut lines
   st.data.prompts.forEach((p,i) => { if(p.t_start < S.t0-0.5 || p.t_start > S.t1) return; const xx = x(p.t_start);
-    o.push(`<line x1="${xx}" y1="20" x2="${xx}" y2="${H-8}" stroke="${ink}" stroke-dasharray="7 3 2 3"/><path d="M${xx},${lanes[0].y+8} l7,6 l-7,6z" fill="${ink}"/><text x="${xx+10}" y="${lanes[0].y+19}" font-size="12" font-weight="600">Prompt ${i+1}</text>`);
+    o.push(`<line x1="${xx}" y1="20" x2="${xx}" y2="${H-8}" stroke="${ink}" stroke-dasharray="7 3 2 3"/><path d="M${xx},${lanes[0].y+8} l7,6 l-7,6z" fill="${ink}"/><text x="${xx+70>W ? xx-5 : xx+10}" y="${lanes[0].y+19}" font-size="12" font-weight="600" text-anchor="${xx+70>W ? "end" : "start"}">Prompt ${i+1}</text>`);
     if(p.t_end){ const xe = x(p.t_end); o.push(`<circle cx="${xe}" cy="${lanes[0].y+14}" r="5" fill="none" stroke="${ink}" stroke-width="1.5"/><text x="${xe-8}" y="${lanes[0].y+33}" font-size="11" text-anchor="end" fill="${gr}">answered</text>`); }});
   // permission waits on the You lane
   tools.filter(t=>t.wait_ms>0 || t.status==="waiting").forEach(t => { const s = x(t.t_start), e = t.status==="waiting" ? x(now()) : x(t.t_start + t.wait_ms/1000);
@@ -428,7 +444,8 @@ function renderTimeline(){
       <line x1="${bx}" y1="${by+11}" x2="${(s+e)/2}" y2="${yy}" stroke="${ink}" stroke-width=".9"/>
       ${t.wait_ms>0 ? `<rect x="${s}" y="${yy}" width="${Math.max(1,wEnd-s)}" height="14" fill="url(#hatch)" stroke="${ink}" stroke-width=".8"/>`:""}
       <rect x="${t.wait_ms>0?wEnd:s}" y="${yy}" width="${Math.max(3, e-(t.wait_ms>0?wEnd:s))}" height="14" fill="${fail?red:col}" stroke="${fail?red:ink}" stroke-width=".8" ${t.status==="running"?'opacity=".55"':""}/>
-      ${e-s>60?`<text x="${e+5}" y="${yy+11}" font-size="11" fill="${gr}">${esc(t.name)}</text>`:""}
+      ${e-s<=60 ? "" : e+5+tw(t.name) <= W-2 ? `<text x="${e+5}" y="${yy+11}" font-size="11" fill="${gr}">${esc(t.name)}</text>`
+        : e-s > tw(t.name)+12 ? `<text x="${e-5}" y="${yy+11}" font-size="11" style="fill:${css("--paper")}" text-anchor="end">${esc(t.name)}</text>` : ""}
       <g class="balloon"><circle cx="${bx}" cy="${by}" r="11" fill="${css("--paper")}" stroke="${fail?red:ink}" stroke-width="1.5" ${t.status==="running"||t.status==="waiting"?'stroke-dasharray="3 2"':""}/>
       <text x="${bx}" y="${by+4}" text-anchor="middle" font-size="12" font-weight="600" fill="${fail?red:ink}">${t.seq}</text></g></g>`);
   });
@@ -436,15 +453,19 @@ function renderTimeline(){
   const nl = lanes[3];
   tools.forEach(t => (t.hosts||[]).forEach((h,i) => { const s = x(t.t_start), e = Math.max(s+3, x(t.t_end ?? now()));
     o.push(`<g><title>${esc(h.host)}: ${esc(h.why)}</title><line x1="${s}" y1="${nl.y+14+i*8}" x2="${e}" y2="${nl.y+14+i*8}" stroke="${net}" stroke-width="5"/>
-    <text x="${e+5}" y="${nl.y+18+i*8}" font-size="11" fill="${net}">${esc(h.host)}</text></g>`); }));
+    ${sideLabel(e+5, nl.y+18+i*8, h.host, net)}</g>`); }));
   // problems
   const pl = lanes[4];
   S.notes.filter(n => n.level==="error"||n.level==="warn").forEach(n => { const xx = x(n.t);
     o.push(`<g><title>${esc(n.text)}</title><path d="M${xx-5},${pl.y+9} l10,10 M${xx+5},${pl.y+9} l-10,10" stroke="${red}" stroke-width="2.2"/></g>`); });
-  svg.innerHTML = o.join("");
+  setHTML(svg, o.join(""));
   svg.querySelectorAll(".hit").forEach(g => { g.onclick = () => select(g.dataset.id); g.onkeydown = e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); select(g.dataset.id); } }; });
 }
-window.addEventListener("resize", () => st.data && !st.data.empty && renderTimeline());
+// The charts are drawn for one width and one colour scheme, so redraw them when either changes.
+function redrawCharts(){ if(st.data && !st.data.empty){ renderTimeline(); renderContext(); } }
+let chartW = 0;
+new ResizeObserver(() => { const w = $("#timeline").clientWidth; if(w !== chartW){ chartW = w; redrawCharts(); } }).observe($(".sheet"));
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", redrawCharts);
 
 function select(id){ st.selected = id; st.follow = false; renderTimeline(); renderSteps(); renderAnatomy(); }
 
@@ -453,18 +474,18 @@ function renderParts(){
   const S = scope(), parts = {};
   S.tools.forEach(t => { const p = parts[t.name] ||= {name:t.name, count:0, failed:0, ms:0}; p.count++; if(t.status==="failed") p.failed++; p.ms += t.exec_ms ?? t.span_ms; });
   const list = Object.values(parts).sort((a,b)=>b.count-a.count), max = Math.max(1, ...list.map(p=>p.count));
-  $("#parts").innerHTML = list.length ? `<table><thead><tr><th>Item</th><th>Tool</th><th>Qty</th><th class="num">Time</th><th class="num">Failed</th></tr></thead><tbody>
+  setHTML($("#parts"), list.length ? `<table><thead><tr><th>Item</th><th>Tool</th><th>Qty</th><th class="num">Time</th><th class="num">Failed</th></tr></thead><tbody>
     ${list.map((p,i)=>`<tr><td class="muted">${i+1}</td><td>${esc(p.name.startsWith("mcp__")?p.name.split("__").slice(1).join(" › "):p.name)}</td><td><div class="qty"><i style="width:${p.count/max*48}px"></i>${p.count}</div></td><td class="num">${fmtMs(p.ms)}</td><td class="num ${p.failed?"red":"muted"}">${p.failed||"–"}</td></tr>`).join("")}</tbody></table>`
-    : `<p class="empty">No tools used yet.</p>`;
+    : `<p class="empty">No tools used yet.</p>`);
   const files = {};
   S.tools.forEach(t => (t.files||[]).forEach(f => { const x = files[f.path] ||= {path:f.path, acts:new Set(), steps:[]}; x.acts.add(f.action); x.steps.push(t.seq); }));
   const fl = Object.values(files);
-  $("#files").innerHTML = fl.length ? `<table><tbody>${fl.map(f=>`<tr><td><code>${esc(f.path)}</code></td><td class="muted">${[...f.acts].join(", ")}</td><td class="num muted">step ${f.steps.join(", ")}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">No files read or changed yet.</p>`;
+  setHTML($("#files"), fl.length ? `<table><tbody>${fl.map(f=>`<tr><td><code>${esc(f.path)}</code></td><td class="muted">${[...f.acts].join(", ")}</td><td class="num muted">step ${f.steps.join(", ")}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">No files read or changed yet.</p>`);
   const hosts = {};
   S.api.forEach(a => { const h = hosts["api.anthropic.com"] ||= {host:"api.anthropic.com", why:"the model itself: one request per loop turn", n:0, err:0}; h.n++; if(a.failed) h.err++; });
   S.tools.forEach(t => (t.hosts||[]).forEach(x => { const h = hosts[x.host] ||= {host:x.host, why:x.why, n:0, err:0}; h.n++; if(t.status==="failed") h.err++; }));
   const hl = Object.values(hosts);
-  $("#hosts").innerHTML = hl.length ? `<table><tbody>${hl.map(h=>`<tr><td><code>${esc(h.host)}</code><div class="muted" style="font-size:12.5px">${esc(h.why)}</div></td><td class="num">${h.n}×${h.err?` <span class="red">${h.err} failed</span>`:""}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">No network activity yet.</p>`;
+  setHTML($("#hosts"), hl.length ? `<table><tbody>${hl.map(h=>`<tr><td><code>${esc(h.host)}</code><div class="muted" style="font-size:12.5px">${esc(h.why)}</div></td><td class="num">${h.n}×${h.err?` <span class="red">${h.err} failed</span>`:""}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">No network activity yet.</p>`);
 }
 
 /* ---------- steps ---------- */
@@ -472,18 +493,24 @@ function renderSteps(){
   const S = scope(), d = st.data;
   if(st.follow && S.tools.length) st.selected = S.tools[S.tools.length-1].id;
   $("#stepsSub").textContent = S.tools.length ? `${S.tools.length} steps${S.p ? " for “"+S.p.text.slice(0,60)+(S.p.text.length>60?"…":"")+"”" : ""}` : "";
-  $("#steps").innerHTML = S.tools.length ? S.tools.map(t => {
+  setHTML($("#steps"), S.tools.length ? S.tools.map(t => {
     const why = (t.why||[]).map(w=>w.text).filter(Boolean).join(" ");
     return `<li class="${st.selected===t.id?"sel":""}"><button data-id="${esc(t.id)}"><span class="ball ${t.status}">${t.seq}</span>
       <span><div class="what">${esc(t.explain)}${t.agent_id?' <span class="tag">helper agent</span>':""}</div>${why?`<div class="why">Why: ${esc(why)}</div>`:""}</span>
       <span class="dur">${t.status==="running"?"running…":t.status==="waiting"?"needs you":fmtMs(t.exec_ms ?? t.span_ms)}${t.status==="failed"?'<div class="red">failed</div>':""}${t.wait_ms>0?`<div>+${fmtMs(t.wait_ms)} waiting</div>`:""}</span></button></li>`;
-  }).join("") : `<li class="empty">${d.prompts.length?"No tool calls in this prompt. Claude answered from what it already knew.":"Steps appear here the moment Claude Code starts working."}</li>`;
+  }).join("") : `<li class="empty">${d.prompts.length?"No tool calls in this prompt. Claude answered from what it already knew.":"Steps appear here the moment Claude Code starts working."}</li>`);
   document.querySelectorAll("#steps button").forEach(b => b.onclick = () => select(b.dataset.id));
   // final answer: last text after the last tool
   const lastTool = S.tools[S.tools.length-1];
   const final = S.reasoning.filter(m => m.kind==="text" && (!lastTool || m.t >= (lastTool.t_end||0))).pop();
-  $("#answer").innerHTML = final && S.p && S.p.t_end ? `<div class="answer"><b>Final answer</b><div>${esc(final.text)}</div></div>` : "";
-  const sel = document.querySelector("#steps li.sel"); if(sel && st.follow) sel.scrollIntoView({block:"nearest"});
+  setHTML($("#answer"), final && S.p && S.p.t_end ? `<div class="answer"><b>Final answer</b><div>${esc(final.text)}</div></div>` : "");
+  if(st.shown !== st.selected){ st.shown = st.selected; revealStep(); }
+}
+// Scroll the steps list, and only the list, to the selected step. scrollIntoView would move the whole page too.
+function revealStep(){
+  const box = $("#stepsWrap"), sel = box.querySelector("li.sel"); if(!sel) return;
+  const b = box.getBoundingClientRect(), r = sel.getBoundingClientRect();
+  if(r.top < b.top) box.scrollTop -= b.top - r.top; else if(r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom;
 }
 document.addEventListener("keydown", e => {
   if(!st.data || st.data.empty || ["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)) return;
@@ -502,12 +529,12 @@ async function renderAnatomy(){
   const el = $("#anatomy");
   if(st.tab==="raw"){
     const r = await fetch("/api/raw?session="+encodeURIComponent(st.data.session.id)); const rows = await r.json();
-    el.innerHTML = `<p class="sub" style="padding:10px 14px 0">Every event Claude Code sent to EXplodium, newest first: hooks and telemetry, exactly as received.</p>` +
-      rows.slice(0,150).map(x=>`<details style="padding:0 14px"><summary>${clock(x.t)} · ${esc(x.source)} · <b>${esc(x.name)}</b></summary><pre>${esc(JSON.stringify(JSON.parse(x.payload||"{}"),null,2))}</pre></details>`).join("");
+    setHTML(el, `<p class="sub" style="padding:10px 14px 0">Every event Claude Code sent to EXplodium, newest first: hooks and telemetry, exactly as received.</p>` +
+      rows.slice(0,150).map(x=>`<details style="padding:0 14px" data-key="raw${x.id}"><summary>${clock(x.t)} · ${esc(x.source)} · <b>${esc(x.name)}</b></summary><pre>${esc(JSON.stringify(JSON.parse(x.payload||"{}"),null,2))}</pre></details>`).join(""));
     return;
   }
   const t = st.data.tools.find(x=>x.id===st.selected);
-  if(!t){ el.innerHTML = `<p class="empty">Pick a step to see why Claude took it, which request produced it, whether it needed you, what it touched, and what it cost the context.</p>`; return; }
+  if(!t){ setHTML(el, `<p class="empty">Pick a step to see why Claude took it, which request produced it, whether it needed you, what it touched, and what it cost the context.</p>`); return; }
   const why = t.why || [];
   const R = t.request;
   const inp = t.input || {};
@@ -515,7 +542,7 @@ async function renderAnatomy(){
     : t.asked_permission ? `<p>Claude Code stopped and asked you before running this. ${t.wait_ms?`You answered after <b>${fmtMs(t.wait_ms)}</b>.`:"The loop was frozen until you answered."}${t.decision_source?` Decision: <span class="tag">${esc(t.decision_source)}</span>`:""}</p>`
     : `<p>No prompt. Your permission settings already allow ${esc(t.name)}${t.kind==="look"?", and read-only tools are allowed by default":""}, so it ran straight away.${t.decision_source?` Source: <span class="tag">${esc(t.decision_source)}</span>`:""}</p>`;
   const growth = t.context_growth;
-  el.innerHTML = `
+  setHTML(el, `
     <h3><span class="ball ${t.status}" style="display:inline-grid;margin-right:8px;vertical-align:-3px">${t.seq}</span>${esc(t.explain)}</h3>
     <p class="sub">${esc(t.name)} · started ${clock(t.t_start)}${t.agent_id?" · run by a helper agent with its own context":""}</p>
 
@@ -545,29 +572,30 @@ async function renderAnatomy(){
       ${t.status==="failed" ? `<pre class="err">${esc(t.error||"No error text recorded.")}</pre><p>Claude reads this error on its next turn and decides how to recover.</p>`
         : `<p>${t.result_chars?`The output, about <b>${fmtTok(t.result_tokens_est)} tokens</b> (${t.result_chars.toLocaleString()} characters), was added to the conversation.`:"The output was added to the conversation."}
            ${growth!=null?` The next request was <b>${fmtTok(growth)} tokens</b> bigger than this one: this result plus what Claude wrote.`:""}</p>`}
-      ${t.response?`<details><summary>Show the output</summary><pre>${esc(t.response)}</pre></details>`:""}
-      <details><summary>Show the exact input</summary><pre>${esc(JSON.stringify(inp,null,2))}</pre></details>
-    </div></div>`;
+      ${t.response?`<details data-key="${esc(t.id)}:out"><summary>Show the output</summary><pre>${esc(t.response)}</pre></details>`:""}
+      <details data-key="${esc(t.id)}:in"><summary>Show the exact input</summary><pre>${esc(JSON.stringify(inp,null,2))}</pre></details>
+    </div></div>`);
+  if(el._step !== t.id){ el._step = t.id; el.scrollTop = 0; }
 }
 
 /* ---------- network ---------- */
 function renderNetwork(){
   const S = scope(), api = S.api.filter(a=>!a.sidechain);
-  if(!api.length){ $("#network").innerHTML = `<p class="empty">No API requests recorded yet.</p>`; return; }
+  if(!api.length){ setHTML($("#network"), `<p class="empty">No API requests recorded yet.</p>`); return; }
   const maxMs = Math.max(1, ...api.map(a=>a.duration_ms||0));
-  $("#network").innerHTML = `<table><thead><tr><th>Turn</th><th>Time</th><th>Latency</th><th class="num">Sent</th><th class="num">Cached</th><th class="num">Written</th><th>Result</th></tr></thead><tbody>
+  setHTML($("#network"), `<table><thead><tr><th>Turn</th><th>Time</th><th>Latency</th><th class="num">Sent</th><th class="num">Cached</th><th class="num">Written</th><th>Result</th></tr></thead><tbody>
     ${api.map(a=>{ const cached = a.context? Math.round((a.cache_read||0)/a.context*100):0;
       return `<tr><td>${a.failed?'<span class="red">retry</span>':a.turn}</td><td class="muted">${clock(a.t)}</td>
       <td>${a.duration_ms!=null?`<div class="lat" title="first token ${fmtMs(a.ttft_ms)}, total ${fmtMs(a.duration_ms)}"><i style="left:0;width:${(a.ttft_ms||0)/maxMs*100}%;background:var(--model-soft)"></i><i style="left:${(a.ttft_ms||0)/maxMs*100}%;width:${Math.max(0,(a.duration_ms-(a.ttft_ms||0)))/maxMs*100}%;background:${a.failed?"var(--red)":"var(--model)"}"></i></div><div class="muted" style="font-size:12px">${fmtMs(a.duration_ms)}${a.ttft_ms?` · first token ${fmtMs(a.ttft_ms)}`:""}</div>`:'<span class="muted">needs telemetry</span>'}</td>
       <td class="num">${a.failed?"–":fmtTok(a.context)}</td><td class="num">${a.failed?"–":cached+"%"}</td><td class="num">${a.failed?"–":fmtTok(a.output_tokens)}</td>
       <td>${a.failed?`<span class="red">${esc(a.status_code||"")} ${esc((a.error||"failed").slice(0,40))}</span>`:'<span class="muted">ok</span>'}</td></tr>`; }).join("")}</tbody></table>
-`;
+`);
 }
 
 /* ---------- context window ---------- */
 function renderContext(){
   const S = scope(), api = S.api.filter(a=>!a.sidechain && !a.failed);
-  if(!api.length){ $("#context").innerHTML = `<p class="empty">The context chart fills in as Claude makes requests.</p>`; return; }
+  if(!api.length){ setHTML($("#context"), `<p class="empty">The context chart fills in as Claude makes requests.</p>`); return; }
   const W = Math.max(300, $("#context").clientWidth - 28), H = 220, L = 46, B = 30, T = 14;
   const max = Math.max(...api.map(a=>a.context + (a.output_tokens||0)));
   const bw = Math.min(46, (W - L - 10) / api.length - 6);
@@ -582,8 +610,8 @@ function renderContext(){
       <text x="${x+bw/2}" y="${H-B+14}" text-anchor="middle">${a.turn}</text></g>`); });
   o.push(`<text x="${W-4}" y="${H-4}" text-anchor="end">loop turn</text></svg>`);
   const last = api[api.length-1], first = api[0];
-  $("#context").innerHTML = o.join("") + `<div class="facts-row" style="padding:0 14px 12px"><span><i class="sw ttft"></i> read from cache</span><span><i class="sw model"></i> new to the model</span><span><i class="sw tools"></i> written by Claude</span>
-    <span>grew <b>${fmtTok(last.context - first.context)}</b> tokens across ${api.length} turns</span></div>`;
+  setHTML($("#context"), o.join("") + `<div class="facts-row" style="padding:0 14px 12px"><span><i class="sw ttft"></i> read from cache</span><span><i class="sw model"></i> new to the model</span><span><i class="sw tools"></i> written by Claude</span>
+    <span>grew <b>${fmtTok(last.context - first.context)}</b> tokens across ${api.length} turns</span></div>`);
 }
 
 /* ---------- prompt doctor ---------- */
@@ -639,8 +667,8 @@ function renderDoctor(){
       <div id="rewriteOut" style="padding:0 14px"></div>
       ${D.facts.history && D.facts.history.sessions ? `<h3 class="subhead">From ${D.facts.history.sessions} earlier session${D.facts.history.sessions===1?"":"s"} in this project</h3>
         <div style="padding:0 14px;font-size:13.5px">${D.facts.history.files.length?`<p>Files Claude keeps touching: ${D.facts.history.files.map(f=>`<code>${esc(f)}</code>`).join(", ")}</p>`:""}
-        ${D.facts.history.commands.length?`<p>Commands that worked: ${D.facts.history.commands.map(c=>`<code>${esc(c)}</code>`).join(", ")}</p>`:""}
-        ${D.facts.history.failing.length?`<p class="red">Commands that failed: ${D.facts.history.failing.map(c=>`<code>${esc(c)}</code>`).join(", ")}</p>`:""}
+        ${D.facts.history.commands.length?`<div class="cmds">Commands that worked: ${D.facts.history.commands.map(c=>`<code title="${esc(c)}">${esc(c)}</code>`).join("")}</div>`:""}
+        ${D.facts.history.failing.length?`<div class="cmds red">Commands that failed: ${D.facts.history.failing.map(c=>`<code title="${esc(c)}">${esc(c)}</code>`).join("")}</div>`:""}
         <p class="muted">Facts like these belong in CLAUDE.md, so every prompt starts with them for free.</p></div>` : ""}
     </div>`;
   el.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { const t = st.data.tools.find(x=>x.seq===Number(b.dataset.step) && x.prompt===doc.idx) || st.data.tools.find(x=>x.seq===Number(b.dataset.step)); if(t){ select(t.id); $("#anatomy").scrollIntoView({behavior:"smooth",block:"nearest"}); } });
@@ -663,8 +691,8 @@ function showRewrite(R){
 function renderProblems(){
   const S = scope();
   const label = {error:"Error", warn:"Warning", wait:"Paused", info:"Note"};
-  $("#problems").innerHTML = S.notes.length ? S.notes.map(n => `<li class="${n.level}"><span class="lvl">${label[n.level]||n.level}<div class="muted" style="font:12px var(--body)">${clock(n.t)}</div></span><span>${esc(n.text)}${n.ref&&st.data.tools.some(t=>t.id===n.ref)?` <button class="chip" data-ref="${esc(n.ref)}">Open step ${st.data.tools.find(t=>t.id===n.ref).seq}</button>`:""}</span></li>`).join("")
-    : `<li><span></span><span class="muted">Nothing went wrong and nothing paused. Clean run.</span></li>`;
+  setHTML($("#problems"), S.notes.length ? S.notes.map(n => `<li class="${n.level}"><span class="lvl">${label[n.level]||n.level}<div class="muted" style="font:12px var(--body)">${clock(n.t)}</div></span><span>${esc(n.text)}${n.ref&&st.data.tools.some(t=>t.id===n.ref)?` <button class="chip" data-ref="${esc(n.ref)}">Open step ${st.data.tools.find(t=>t.id===n.ref).seq}</button>`:""}</span></li>`).join("")
+    : `<li><span></span><span class="muted">Nothing went wrong and nothing paused. Clean run.</span></li>`);
   document.querySelectorAll("#problems [data-ref]").forEach(b => b.onclick = () => { select(b.dataset.ref); $("#anatomy").scrollIntoView({behavior:"smooth", block:"nearest"}); });
 }
 </script>
