@@ -402,7 +402,7 @@ function renderTimeline(){
     let s, e, known = a.duration_ms!=null;
     if(known){ s = a.t; e = a.t + a.duration_ms/1000; } else { e = a.t; s = a.t - 1.5; }
     const xs = x(s), xe = Math.max(xs+2, x(e)), yy = ml.y+10, hh = 24;
-    if(a.failed){ o.push(`<rect x="${xs}" y="${yy}" width="${xe-xs}" height="${hh}" fill="url(#hatchR)" stroke="${red}"><title>Request failed (${esc(a.status_code||"error")}: ${esc(a.error||"")}). Claude Code retried it.</title>`); return; }
+    if(a.failed){ o.push(`<rect x="${xs}" y="${yy}" width="${xe-xs}" height="${hh}" fill="url(#hatchR)" stroke="${red}"><title>Request failed (${esc(a.status_code||"error")}: ${esc(a.error||"")}). Claude Code retried it.</title></rect>`); return; }
     if(!known){ o.push(`<rect x="${xs}" y="${yy}" width="${xe-xs}" height="${hh}" fill="none" stroke="${mc}" stroke-dasharray="3 2"><title>Timing unknown without telemetry</title></rect>`); }
     else { const xt = a.ttft_ms!=null ? Math.min(xe, x(s + a.ttft_ms/1000)) : xs;
       o.push(`<g><title>Turn ${a.turn}: ${fmtMs(a.duration_ms)} total, first token after ${fmtMs(a.ttft_ms)}. ${fmtTok(a.context)} tokens in, ${fmtTok(a.output_tokens)} out.</title><rect x="${xs}" y="${yy}" width="${xt-xs}" height="${hh}" fill="${ms}" stroke="${mc}"/><rect x="${xt}" y="${yy}" width="${xe-xt}" height="${hh}" fill="${mc}" stroke="${mc}"/></g>`); }
